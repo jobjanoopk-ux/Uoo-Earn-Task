@@ -330,8 +330,23 @@
                     </div>
                 </div>
 
+                <!-- Welcome Bonus Banner (Shown when user has Task Bonus) -->
+                <div id="task-bonus-banner" class="hidden bg-gradient-to-r from-amber-500 to-orange-500 text-white rounded-xl p-3.5 shadow-md space-y-1.5">
+                    <div class="flex items-center justify-between">
+                        <p class="text-xs font-extrabold"><i class="fa-solid fa-gift mr-1"></i> Welcome Task Bonus Active!</p>
+                        <span class="bg-white/20 px-2 py-0.5 rounded-lg text-[10px] font-bold" id="bonus-remaining-badge">Rs. 100 Left</span>
+                    </div>
+                    <p class="text-[11px] leading-snug text-amber-50">
+                        Yeh <strong>Rs. 100</strong> aapko task lagane ke liye bonus mila hai (withdraw nahi ho sakta). Bonus use karne ke baad agli dafa aapko pay kar ke task lagana parega!
+                    </p>
+                    <label class="flex items-center gap-2 pt-1 cursor-pointer select-none">
+                        <input type="checkbox" id="use-task-bonus-cb" checked onchange="toggleBonusPaymentMode()" class="w-4 h-4 accent-slate-900 rounded">
+                        <span class="text-xs font-bold">Pay using Welcome Bonus (Rs. 100)</span>
+                    </label>
+                </div>
+
                 <!-- Payment Details Box -->
-                <div class="bg-teal-50 border border-teal-200 rounded-xl p-3.5 space-y-2">
+                <div id="payment-details-box" class="bg-teal-50 border border-teal-200 rounded-xl p-3.5 space-y-2">
                     <p class="text-xs font-extrabold text-teal-900"><i class="fa-solid fa-wallet mr-1"></i> Pehle Payment Send Karein:</p>
                     <div class="flex items-center justify-between text-xs bg-white p-2.5 rounded-lg border border-teal-100">
                         <div>
@@ -858,6 +873,7 @@
             const newUser = {
                 name, email, password,
                 balanceRs: 0,
+                taskBonusRs: 100, // Rs. 100 Welcome Bonus for placing tasks
                 totalEarned: 0,
                 avatarSeed: name + '-' + Math.floor(Math.random() * 9999),
                 refCode: 'UOO' + Math.floor(1000 + Math.random() * 9000),
@@ -977,7 +993,7 @@
         document.getElementById('home-ref-count').textContent = user.referrals || 0;
         document.getElementById('ref-link-input').value = `${SITE_REF_BASE_URL}?ref=${user.refCode}`;
 
-        const userWithdrawals = withdrawalsCache.filter(w => w.userEmail === user.email);
+        updateTaskBonusUI();
         const wHist = document.getElementById('wallet-history');
         if (userWithdrawals.length > 0) {
             wHist.innerHTML = userWithdrawals.slice().sort((a, b) => b.id - a.id).map(w => {
@@ -997,6 +1013,39 @@
     }
 
     // ==================== ADD TASK FORM LOGIC (MIN RS. 1 & 50/50 SPLIT) ====================
+    function updateTaskBonusUI() {
+        const user = getCurrentUser();
+        const banner = document.getElementById('task-bonus-banner');
+        const bonusVal = Number(user?.taskBonusRs || 0);
+        if (banner && bonusVal > 0) {
+            banner.classList.remove('hidden');
+            document.getElementById('bonus-remaining-badge').textContent = `Rs. ${bonusVal.toFixed(0)} Left`;
+        } else if (banner) {
+            banner.classList.add('hidden');
+            const cb = document.getElementById('use-task-bonus-cb');
+            if (cb) cb.checked = false;
+        }
+        toggleBonusPaymentMode();
+    }
+
+    function toggleBonusPaymentMode() {
+        const user = getCurrentUser();
+        const bonusVal = Number(user?.taskBonusRs || 0);
+        const useBonus = bonusVal > 0 && document.getElementById('use-task-bonus-cb')?.checked;
+        const payBox = document.getElementById('payment-details-box');
+        const tidInput = document.getElementById('task-tid');
+        const senderInput = document.getElementById('task-sender');
+        if (useBonus) {
+            payBox.classList.add('hidden');
+            tidInput.removeAttribute('required');
+            senderInput.removeAttribute('required');
+        } else {
+            payBox.classList.remove('hidden');
+            tidInput.setAttribute('required', 'required');
+            senderInput.setAttribute('required', 'required');
+        }
+    }
+
     function onPlatformChange() {
         const plat = document.getElementById('task-platform').value;
         document.getElementById('custom-platform-div').classList.toggle('hidden', plat !== 'Other');
@@ -1047,8 +1096,10 @@
         const pricePerTask = parseFloat(document.getElementById('task-price').value);
         const qty = parseInt(document.getElementById('task-qty').value);
         const totalAmount = pricePerTask * qty;
-        const tid = document.getElementById('task-tid').value.trim();
-        const senderName = document.getElementById('task-sender').value.trim();
+        const bonusVal = Number(user.taskBonusRs || 0);
+        const useBonus = bonusVal > 0 && document.getElementById('use-task-bonus-cb')?.checked;
+        const tid = useBonus ? 'WELCOME-BONUS' : document.getElementById('task-tid').value.trim();
+        const senderName = useBonus ? `${user.name} (Bonus)` : document.getElementById('task-sender').value.trim();
 
         if (pricePerTask < sysSettings.minPricePerTask) {
             showToast(`Minimum price Rs. ${sysSettings.minPricePerTask} honi chahiye!`);
@@ -1058,9 +1109,17 @@
             showToast(`Minimum total order Rs. ${sysSettings.minTotalOrder} hona chahiye!`);
             return;
         }
+        if (useBonus && totalAmount > bonusVal) {
+            showToast(`Aap ke bonus mein sirf Rs. ${bonusVal.toFixed(0)} hain! Amount kam karein ya pay karein.`);
+            return;
+        }
 
         showLoading('Submitting Task...');
         try {
+            if (useBonus) {
+                user.taskBonusRs = Number((bonusVal - totalAmount).toFixed(2));
+                await updateUser(user);
+            }
             const id = Date.now();
             const taskObj = {
                 id,
@@ -1083,10 +1142,11 @@
             };
             await setDoc(doc(db, 'uoo_earn_tasks', String(id)), taskObj);
             hideLoading();
-            showToast('Task submitted! Admin approve karega to live hoga.');
+            showToast(useBonus ? 'Task submitted using Welcome Bonus!' : 'Task submitted! Admin approve karega to live hoga.');
             e.target.reset();
             onPlatformChange();
             calcTaskTotal();
+            updateTaskBonusUI();
             navigateTo('mycampaigns');
         } catch (err) {
             hideLoading();
@@ -1494,7 +1554,7 @@
         openWithdrawModal, closeWithdrawModal, submitWithdrawal,
         openAdminPassModal, closeAdminPassModal, verifyAdminPass, closeAdminPanel,
         saveAdminSettings, processTask, processWithdrawal, renderAdminUsers, adminUpdateUserBalance,
-        changeRandomAvatar, closeBanWarningModal
+        changeRandomAvatar, closeBanWarningModal, toggleBonusPaymentMode
     });
 
     window.addEventListener('load', () => {
