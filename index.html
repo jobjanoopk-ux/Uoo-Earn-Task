@@ -330,18 +330,27 @@
                     </div>
                 </div>
 
-                <!-- Welcome Bonus Banner (Shown when user has Task Bonus) -->
+                <!-- Bonus Locked Promo Banner (Shown when user has NOT deposited Rs. 200 yet) -->
+                <div id="task-bonus-locked-banner" class="hidden bg-indigo-50 border border-indigo-200 text-indigo-900 rounded-xl p-3 space-y-1">
+                    <p class="text-xs font-extrabold"><i class="fa-solid fa-lock text-indigo-600 mr-1"></i> Rs. 100 Deposit Bonus Offer!</p>
+                    <p class="text-[11px] leading-snug text-indigo-700">
+                        Jab aap total <strong>Rs. 200</strong> deposit (paid task approve) karwa lenge, to aapko <strong>Rs. 100 Bonus</strong> task lagane ke liye milega!
+                        <br>Aapka Deposit Progress: <strong id="bonus-deposit-progress">Rs. 0 / Rs. 200</strong>
+                    </p>
+                </div>
+
+                <!-- Welcome Bonus Banner (Shown when user has unlocked Task Bonus) -->
                 <div id="task-bonus-banner" class="hidden bg-gradient-to-r from-amber-500 to-orange-500 text-white rounded-xl p-3.5 shadow-md space-y-1.5">
                     <div class="flex items-center justify-between">
-                        <p class="text-xs font-extrabold"><i class="fa-solid fa-gift mr-1"></i> Welcome Task Bonus Active!</p>
+                        <p class="text-xs font-extrabold"><i class="fa-solid fa-gift mr-1"></i> Rs. 100 Deposit Bonus Active!</p>
                         <span class="bg-white/20 px-2 py-0.5 rounded-lg text-[10px] font-bold" id="bonus-remaining-badge">Rs. 100 Left</span>
                     </div>
                     <p class="text-[11px] leading-snug text-amber-50">
-                        Yeh <strong>Rs. 100</strong> aapko task lagane ke liye bonus mila hai (withdraw nahi ho sakta). Bonus use karne ke baad agli dafa aapko pay kar ke task lagana parega!
+                        Mubarak ho! Rs. 200 deposit karne par yeh <strong>Rs. 100</strong> bonus aapko task lagane ke liye mila hai (withdraw nahi ho sakta).
                     </p>
                     <label class="flex items-center gap-2 pt-1 cursor-pointer select-none">
                         <input type="checkbox" id="use-task-bonus-cb" checked onchange="toggleBonusPaymentMode()" class="w-4 h-4 accent-slate-900 rounded">
-                        <span class="text-xs font-bold">Pay using Welcome Bonus (Rs. 100)</span>
+                        <span class="text-xs font-bold">Pay using Bonus (Rs. 100)</span>
                     </label>
                 </div>
 
@@ -552,6 +561,23 @@
         </div>
     </div>
 
+    <!-- ==================== MODAL: DELETE CONFIRMATION (CUSTOM) ==================== -->
+    <div id="delete-confirm-modal" class="fixed inset-0 bg-slate-900/70 backdrop-blur-sm z-[125] hidden flex items-center justify-center p-4">
+        <div class="bg-white w-full max-w-xs rounded-3xl p-5 shadow-2xl fade-in text-center border border-rose-200">
+            <div class="w-12 h-12 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center mx-auto mb-3">
+                <i class="fa-solid fa-trash-can text-xl"></i>
+            </div>
+            <h3 class="text-base font-extrabold text-slate-900" id="delete-confirm-title">Delete Record?</h3>
+            <p class="text-xs text-slate-600 mt-1.5 leading-relaxed" id="delete-confirm-msg">
+                Kya aap waqai is record ko permanently delete karna chahte hain? Yeh wapas nahi aayega.
+            </p>
+            <div class="flex gap-2 mt-4">
+                <button onclick="closeDeleteConfirmModal()" class="flex-1 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs transition">Cancel</button>
+                <button onclick="executeConfirmedDelete()" class="flex-1 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-xs shadow-lg transition">Delete</button>
+            </div>
+        </div>
+    </div>
+
     <!-- ==================== ADMIN PANEL (FULL CONTROL) ==================== -->
     <div id="admin-panel" class="fixed inset-0 bg-slate-50 z-50 hidden overflow-y-auto">
         <div class="max-w-md mx-auto min-h-screen bg-white shadow-xl flex flex-col">
@@ -613,7 +639,7 @@
 
                 <!-- 2. Task Approval Requests -->
                 <div class="bg-amber-50 p-4 rounded-2xl border border-amber-200">
-                    <h3 class="text-xs font-extrabold text-amber-900 uppercase mb-2"><i class="fa-solid fa-bullhorn mr-1"></i> Task Requests (Approve / Reject)</h3>
+                    <h3 class="text-xs font-extrabold text-amber-900 uppercase mb-2"><i class="fa-solid fa-bullhorn mr-1"></i> Tasks / Campaigns (Approve / Reject / Delete)</h3>
                     <div id="admin-tasks-list" class="space-y-2.5 max-h-64 overflow-y-auto"></div>
                 </div>
 
@@ -625,7 +651,7 @@
 
                 <!-- 4. Users Balance Manager -->
                 <div class="bg-slate-50 p-4 rounded-2xl border border-slate-200">
-                    <h3 class="text-xs font-extrabold text-slate-800 uppercase mb-2">Users Balance Manager (Rs.)</h3>
+                    <h3 class="text-xs font-extrabold text-slate-800 uppercase mb-2">Users Manager (Balance & Delete)</h3>
                     <input type="text" id="admin-user-search" oninput="renderAdminUsers()" placeholder="Search by name or email..." class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs mb-3">
                     <div id="admin-users-list" class="space-y-2 max-h-52 overflow-y-auto"></div>
                 </div>
@@ -634,7 +660,7 @@
     </div>
 
     <!-- Custom Toast Notification -->
-    <div id="toast" class="fixed top-5 left-1/2 -translate-x-1/2 z-[120] hidden px-4 py-2.5 rounded-xl bg-slate-900 text-white text-xs font-bold shadow-2xl flex items-center gap-2 fade-in">
+    <div id="toast" class="fixed top-5 left-1/2 -translate-x-1/2 z-[140] hidden px-4 py-2.5 rounded-xl bg-slate-900 text-white text-xs font-bold shadow-2xl flex items-center gap-2 fade-in">
         <i class="fa-solid fa-circle-info text-teal-400"></i>
         <span id="toast-msg">Message</span>
     </div>
@@ -695,6 +721,7 @@
     let tasksCache = [];
     let withdrawalsCache = [];
     let openedTaskIds = new Set();
+    let pendingDeleteAction = null; // Stores callback for custom delete modal
 
     // Random Ban Warning Modal tracker (every 3 to 5 completed tasks)
     let tasksSinceWarning = 0;
@@ -745,6 +772,27 @@
         document.getElementById('ban-warning-modal').classList.add('hidden');
     }
 
+    // ==================== CUSTOM DELETE CONFIRMATION MODAL ====================
+    function openDeleteConfirmModal(title, message, onConfirmCallback) {
+        document.getElementById('delete-confirm-title').textContent = title;
+        document.getElementById('delete-confirm-msg').textContent = message;
+        pendingDeleteAction = onConfirmCallback;
+        document.getElementById('delete-confirm-modal').classList.remove('hidden');
+    }
+    function closeDeleteConfirmModal() {
+        document.getElementById('delete-confirm-modal').classList.add('hidden');
+        pendingDeleteAction = null;
+    }
+    async function executeConfirmedDelete() {
+        if (typeof pendingDeleteAction === 'function') {
+            const action = pendingDeleteAction;
+            closeDeleteConfirmModal();
+            await action();
+        } else {
+            closeDeleteConfirmModal();
+        }
+    }
+
     // ==================== REAL-TIME SYNC ====================
     function startRealtimeSync() {
         onSnapshot(doc(db, 'uoo_earn_config', 'settings'), (snap) => {
@@ -766,6 +814,7 @@
             const now = Date.now();
             snap.forEach((d) => {
                 const t = d.data();
+                // Auto-delete rejected tasks after 24 hours (86400000 ms)
                 if (t.status === 'Rejected' && t.rejectedAt && (now - t.rejectedAt > 86400000)) {
                     deleteDoc(doc(db, 'uoo_earn_tasks', String(t.id))).catch(() => {});
                 } else {
@@ -873,7 +922,9 @@
             const newUser = {
                 name, email, password,
                 balanceRs: 0,
-                taskBonusRs: 100, // Rs. 100 Welcome Bonus for placing tasks
+                taskBonusRs: 0, // Bonus unlocks ONLY after depositing Rs. 200
+                totalDeposited: 0,
+                bonusClaimed: false,
                 totalEarned: 0,
                 avatarSeed: name + '-' + Math.floor(Math.random() * 9999),
                 refCode: 'UOO' + Math.floor(1000 + Math.random() * 9000),
@@ -994,6 +1045,7 @@
         document.getElementById('ref-link-input').value = `${SITE_REF_BASE_URL}?ref=${user.refCode}`;
 
         updateTaskBonusUI();
+        const userWithdrawals = withdrawalsCache.filter(w => w.userEmail === user.email);
         const wHist = document.getElementById('wallet-history');
         if (userWithdrawals.length > 0) {
             wHist.innerHTML = userWithdrawals.slice().sort((a, b) => b.id - a.id).map(w => {
@@ -1016,14 +1068,27 @@
     function updateTaskBonusUI() {
         const user = getCurrentUser();
         const banner = document.getElementById('task-bonus-banner');
+        const lockedBanner = document.getElementById('task-bonus-locked-banner');
         const bonusVal = Number(user?.taskBonusRs || 0);
+        const depositedVal = Number(user?.totalDeposited || 0);
+        const bonusClaimed = Boolean(user?.bonusClaimed);
+
         if (banner && bonusVal > 0) {
             banner.classList.remove('hidden');
+            if (lockedBanner) lockedBanner.classList.add('hidden');
             document.getElementById('bonus-remaining-badge').textContent = `Rs. ${bonusVal.toFixed(0)} Left`;
-        } else if (banner) {
-            banner.classList.add('hidden');
+        } else {
+            if (banner) banner.classList.add('hidden');
             const cb = document.getElementById('use-task-bonus-cb');
             if (cb) cb.checked = false;
+            if (lockedBanner) {
+                if (!bonusClaimed && depositedVal < 200) {
+                    lockedBanner.classList.remove('hidden');
+                    document.getElementById('bonus-deposit-progress').textContent = `Rs. ${depositedVal.toFixed(0)} / Rs. 200`;
+                } else {
+                    lockedBanner.classList.add('hidden');
+                }
+            }
         }
         toggleBonusPaymentMode();
     }
@@ -1142,7 +1207,7 @@
             };
             await setDoc(doc(db, 'uoo_earn_tasks', String(id)), taskObj);
             hideLoading();
-            showToast(useBonus ? 'Task submitted using Welcome Bonus!' : 'Task submitted! Admin approve karega to live hoga.');
+            showToast(useBonus ? 'Task submitted using Deposit Bonus!' : 'Task submitted! Admin approve karega to live hoga.');
             e.target.reset();
             onPlatformChange();
             calcTaskTotal();
@@ -1160,6 +1225,7 @@
         if (!user) return;
         const completed = user.completedTasks || [];
 
+        // Auto-hide completed tasks from public tasks list
         const available = tasksCache
             .filter(t =>
                 t.status === 'Approved' &&
@@ -1261,7 +1327,7 @@
                 }
             }
 
-            // 3. Increment Task Completion
+            // 3. Increment Task Completion (auto-hide when completed)
             task.completedCount = (task.completedCount || 0) + 1;
             if (task.completedCount >= task.qty) {
                 task.status = 'Completed';
@@ -1446,9 +1512,14 @@
         }
         container.innerHTML = list.map(t => `
             <div class="bg-white p-3 rounded-xl border border-amber-200 space-y-1.5">
-                <div class="flex justify-between">
+                <div class="flex justify-between items-center gap-2">
                     <span class="text-xs font-bold">${t.platform} (${t.action})</span>
-                    <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-slate-100">${t.status}</span>
+                    <div class="flex items-center gap-1.5">
+                        <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-slate-100">${t.status}</span>
+                        <button onclick="askDeleteTask(${t.id})" title="Delete Task" class="px-2 py-0.5 rounded bg-rose-100 hover:bg-rose-200 text-rose-600 text-[10px] font-bold transition">
+                            <i class="fa-solid fa-trash"></i>
+                        </button>
+                    </div>
                 </div>
                 <p class="text-[10px] text-slate-600">By: <strong>${t.ownerName}</strong> | Qty: <strong>${t.qty}</strong> × Rs. ${t.pricePerTask} = <strong class="text-emerald-700">Rs. ${t.totalAmount}</strong></p>
                 <p class="text-[10px] text-teal-700 font-semibold">Split: User Rs. ${(t.pricePerTask / 2).toFixed(2)} | Admin Rs. ${(t.pricePerTask / 2).toFixed(2)}</p>
@@ -1463,13 +1534,56 @@
         `).join('');
     }
 
+    function askDeleteTask(id) {
+        const t = tasksCache.find(x => x.id === id);
+        const label = t ? `${t.platform} (${t.action}) - ${t.status}` : 'this task';
+        openDeleteConfirmModal(
+            'Delete Task?',
+            `Kya aap "${label}" ko permanently delete karna chahte hain?`,
+            async () => {
+                showLoading('Deleting Task...');
+                try {
+                    await deleteDoc(doc(db, 'uoo_earn_tasks', String(id)));
+                    tasksCache = tasksCache.filter(x => x.id !== id);
+                    hideLoading();
+                    showToast('Task permanently deleted!');
+                    renderAdminTasks();
+                    updateAdminProfitStats();
+                } catch (err) {
+                    hideLoading();
+                    showToast('Error deleting task.');
+                }
+            }
+        );
+    }
+
     async function processTask(id, status) {
         const t = tasksCache.find(x => x.id === id);
         if (!t) return;
         t.status = status;
         if (status === 'Rejected') t.rejectedAt = Date.now();
         await setDoc(doc(db, 'uoo_earn_tasks', String(t.id)), t);
-        showToast(`Task ${status}!`);
+
+        // When a paid task is Approved, track user's total deposit & unlock Rs. 100 bonus once totalDeposited >= 200
+        if (status === 'Approved' && t.tid !== 'WELCOME-BONUS') {
+            const owner = usersCache.find(u => u.email === t.ownerEmail);
+            if (owner) {
+                owner.totalDeposited = Number(((owner.totalDeposited || 0) + Number(t.totalAmount || 0)).toFixed(2));
+                if (owner.totalDeposited >= 200 && !owner.bonusClaimed) {
+                    owner.taskBonusRs = Number(((owner.taskBonusRs || 0) + 100).toFixed(2));
+                    owner.bonusClaimed = true;
+                    showToast(`Task Approved! ${owner.name} ko Rs. 100 Deposit Bonus mil gaya!`);
+                } else {
+                    showToast(`Task ${status}!`);
+                }
+                await updateUser(owner);
+            } else {
+                showToast(`Task ${status}!`);
+            }
+        } else {
+            showToast(`Task ${status}!`);
+        }
+
         renderAdminTasks();
         updateAdminProfitStats();
     }
@@ -1483,9 +1597,14 @@
         }
         container.innerHTML = list.map(w => `
             <div class="bg-white p-3 rounded-xl border border-slate-200 space-y-2">
-                <div class="flex justify-between">
+                <div class="flex justify-between items-center gap-2">
                     <span class="text-xs font-bold">${w.userName} • Rs. ${Number(w.amount).toFixed(0)}</span>
-                    <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-slate-100">${w.status}</span>
+                    <div class="flex items-center gap-1.5">
+                        <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-slate-100">${w.status}</span>
+                        <button onclick="askDeleteWithdrawal(${w.id})" title="Delete Withdrawal" class="px-2 py-0.5 rounded bg-rose-100 hover:bg-rose-200 text-rose-600 text-[10px] font-bold transition">
+                            <i class="fa-solid fa-trash"></i>
+                        </button>
+                    </div>
                 </div>
                 <p class="text-[10px] text-slate-600">${w.method} | Holder: ${w.accName} | No: ${w.accNum}</p>
                 ${w.status === 'Pending Review' ? `
@@ -1495,6 +1614,28 @@
                 </div>` : ''}
             </div>
         `).join('');
+    }
+
+    function askDeleteWithdrawal(id) {
+        const w = withdrawalsCache.find(x => x.id === id);
+        const label = w ? `${w.userName} (Rs. ${Number(w.amount).toFixed(0)})` : 'this withdrawal';
+        openDeleteConfirmModal(
+            'Delete Withdrawal?',
+            `Kya aap "${label}" ke withdrawal record ko permanently delete karna chahte hain?`,
+            async () => {
+                showLoading('Deleting Record...');
+                try {
+                    await deleteDoc(doc(db, 'uoo_earn_withdrawals', String(id)));
+                    withdrawalsCache = withdrawalsCache.filter(x => x.id !== id);
+                    hideLoading();
+                    showToast('Withdrawal record deleted!');
+                    renderAdminWithdrawals();
+                } catch (err) {
+                    hideLoading();
+                    showToast('Error deleting withdrawal.');
+                }
+            }
+        );
     }
 
     async function processWithdrawal(id, status) {
@@ -1527,12 +1668,35 @@
                     <p class="text-xs font-bold text-slate-800">${u.name}</p>
                     <p class="text-[10px] text-slate-500">${u.email}</p>
                 </div>
-                <div class="flex items-center gap-1">
-                    <input type="number" step="0.5" value="${u.balanceRs || 0}" id="edit-bal-${u.refCode}" class="w-20 px-2 py-1 text-xs border rounded-lg font-bold">
+                <div class="flex items-center gap-1 shrink-0">
+                    <input type="number" step="0.5" value="${u.balanceRs || 0}" id="edit-bal-${u.refCode}" class="w-16 px-2 py-1 text-xs border rounded-lg font-bold">
                     <button onclick="adminUpdateUserBalance('${u.email}', '${u.refCode}')" class="px-2 py-1 bg-teal-600 text-white text-[10px] font-bold rounded-lg">Save</button>
+                    <button onclick="askDeleteUser('${u.email}', '${u.name.replace(/'/g, "\\'")}')" title="Delete User" class="px-2 py-1 bg-rose-100 hover:bg-rose-200 text-rose-600 text-[10px] font-bold rounded-lg transition">
+                        <i class="fa-solid fa-trash"></i>
+                    </button>
                 </div>
             </div>
         `).join('');
+    }
+
+    function askDeleteUser(email, name) {
+        openDeleteConfirmModal(
+            'Delete User Account?',
+            `Kya aap "${name}" (${email}) ke account ko permanently delete karna chahte hain?`,
+            async () => {
+                showLoading('Deleting User...');
+                try {
+                    await deleteDoc(doc(db, 'uoo_earn_users', email));
+                    usersCache = usersCache.filter(x => x.email !== email);
+                    hideLoading();
+                    showToast(`User "${name}" permanently deleted!`);
+                    renderAdminUsers();
+                } catch (err) {
+                    hideLoading();
+                    showToast('Error deleting user.');
+                }
+            }
+        );
     }
 
     async function adminUpdateUserBalance(email, refCode) {
@@ -1554,7 +1718,8 @@
         openWithdrawModal, closeWithdrawModal, submitWithdrawal,
         openAdminPassModal, closeAdminPassModal, verifyAdminPass, closeAdminPanel,
         saveAdminSettings, processTask, processWithdrawal, renderAdminUsers, adminUpdateUserBalance,
-        changeRandomAvatar, closeBanWarningModal, toggleBonusPaymentMode
+        changeRandomAvatar, closeBanWarningModal, toggleBonusPaymentMode,
+        askDeleteTask, askDeleteWithdrawal, askDeleteUser, closeDeleteConfirmModal, executeConfirmedDelete
     });
 
     window.addEventListener('load', () => {
