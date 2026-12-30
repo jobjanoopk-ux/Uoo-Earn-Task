@@ -1,0 +1,1415 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>UOO EARN | Task Earning & Promotion Platform</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f3f4f6;
+            color: #1f2937;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .app-container {
+            max-width: 480px;
+            margin: 0 auto;
+            min-height: 100vh;
+            background-color: #f8fafc;
+            box-shadow: 0 0 25px rgba(0, 0, 0, 0.08);
+            position: relative;
+            padding-bottom: 90px;
+            overflow-x: hidden;
+        }
+        @keyframes marquee {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(-50%); }
+        }
+        .marquee-track {
+            display: flex;
+            width: max-content;
+            animation: marquee 35s linear infinite;
+        }
+        .marquee-track:hover { animation-play-state: paused; }
+        ::-webkit-scrollbar { width: 4px; height: 4px; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+        .fade-in { animation: fadeIn 0.25s ease-in-out; }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .balance-card {
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #0f766e 100%);
+        }
+    </style>
+</head>
+<body>
+
+<div class="app-container" id="app">
+
+    <!-- ==================== AUTH SCREEN (LOGIN / SIGNUP) ==================== -->
+    <div id="auth-screen" class="min-h-screen flex flex-col justify-center px-6 py-8 bg-gradient-to-br from-slate-50 via-white to-teal-50 relative">
+        <!-- Admin Access Icon -->
+        <button onclick="openAdminPassModal()" title="Admin Panel" class="absolute top-5 right-5 w-10 h-10 rounded-full bg-slate-200/80 hover:bg-slate-300 text-slate-700 flex items-center justify-center transition shadow-sm">
+            <i class="fa-solid fa-user-shield text-sm"></i>
+        </button>
+
+        <!-- Logo -->
+        <div class="flex flex-col items-center mb-8">
+            <div class="w-16 h-16 rounded-2xl bg-gradient-to-tr from-teal-500 to-emerald-400 flex items-center justify-center shadow-lg shadow-teal-500/30 mb-3">
+                <svg width="38" height="38" viewBox="0 0 24 24" fill="none">
+                    <path d="M5 7V13C5 16.866 8.13401 20 12 20C15.866 20 19 16.866 19 13V7" stroke="white" stroke-width="2.5" stroke-linecap="round"/>
+                    <circle cx="9.5" cy="9.5" r="2" fill="white"/>
+                    <circle cx="14.5" cy="9.5" r="2" fill="white"/>
+                    <path d="M12 13L14 15L12 17L10 15L12 13Z" fill="#fde047"/>
+                </svg>
+            </div>
+            <h1 class="text-3xl font-extrabold tracking-tight text-slate-900">UOO <span class="text-teal-600">EARN</span></h1>
+            <p class="text-xs text-slate-500 mt-1 text-center">Complete Social Tasks • Promote Your Accounts • Earn Daily Rs.</p>
+        </div>
+
+        <!-- Tabs -->
+        <div class="flex bg-slate-200/70 p-1 rounded-xl mb-6">
+            <button id="tab-login" onclick="switchAuthTab('login')" class="flex-1 py-2.5 text-sm font-semibold rounded-lg bg-white text-slate-900 shadow-sm transition">Login</button>
+            <button id="tab-signup" onclick="switchAuthTab('signup')" class="flex-1 py-2.5 text-sm font-semibold rounded-lg text-slate-600 transition">Sign Up</button>
+        </div>
+
+        <!-- Login Form -->
+        <form id="login-form" onsubmit="handleLogin(event)" class="space-y-4">
+            <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Email Address</label>
+                <div class="relative">
+                    <i class="fa-solid fa-envelope absolute left-3.5 top-3.5 text-slate-400 text-sm"></i>
+                    <input type="email" id="login-email" required placeholder="example@gmail.com" class="w-full pl-10 pr-4 py-3 rounded-xl border border-slate-200 bg-white focus:outline-none focus:ring-2 focus:ring-teal-500 text-sm">
+                </div>
+            </div>
+            <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Password</label>
+                <div class="relative">
+                    <i class="fa-solid fa-lock absolute left-3.5 top-3.5 text-slate-400 text-sm"></i>
+                    <input type="password" id="login-password" required placeholder="••••••••" class="w-full pl-10 pr-4 py-3 rounded-xl border border-slate-200 bg-white focus:outline-none focus:ring-2 focus:ring-teal-500 text-sm">
+                </div>
+            </div>
+            <button type="submit" class="w-full py-3.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-bold text-sm shadow-lg shadow-teal-600/30 transition">
+                Login to Account <i class="fa-solid fa-arrow-right ml-1"></i>
+            </button>
+        </form>
+
+        <!-- Signup Form -->
+        <form id="signup-form" onsubmit="handleSignup(event)" class="space-y-4 hidden">
+            <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Full Name</label>
+                <div class="relative">
+                    <i class="fa-solid fa-user absolute left-3.5 top-3.5 text-slate-400 text-sm"></i>
+                    <input type="text" id="signup-name" required placeholder="Ali Raza" class="w-full pl-10 pr-4 py-3 rounded-xl border border-slate-200 bg-white focus:outline-none focus:ring-2 focus:ring-teal-500 text-sm">
+                </div>
+            </div>
+            <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Email Address</label>
+                <div class="relative">
+                    <i class="fa-solid fa-envelope absolute left-3.5 top-3.5 text-slate-400 text-sm"></i>
+                    <input type="email" id="signup-email" required placeholder="example@gmail.com" class="w-full pl-10 pr-4 py-3 rounded-xl border border-slate-200 bg-white focus:outline-none focus:ring-2 focus:ring-teal-500 text-sm">
+                </div>
+            </div>
+            <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Password</label>
+                <div class="relative">
+                    <i class="fa-solid fa-lock absolute left-3.5 top-3.5 text-slate-400 text-sm"></i>
+                    <input type="password" id="signup-password" required minlength="4" placeholder="Create password" class="w-full pl-10 pr-4 py-3 rounded-xl border border-slate-200 bg-white focus:outline-none focus:ring-2 focus:ring-teal-500 text-sm">
+                </div>
+            </div>
+            <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Referral Code (Optional)</label>
+                <div class="relative">
+                    <i class="fa-solid fa-gift absolute left-3.5 top-3.5 text-slate-400 text-sm"></i>
+                    <input type="text" id="signup-ref" placeholder="UOO1234" class="w-full pl-10 pr-4 py-3 rounded-xl border border-slate-200 bg-white focus:outline-none focus:ring-2 focus:ring-teal-500 text-sm uppercase">
+                </div>
+            </div>
+            <button type="submit" class="w-full py-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-lg shadow-emerald-600/30 transition">
+                Create Free Account <i class="fa-solid fa-sparkles ml-1"></i>
+            </button>
+        </form>
+    </div>
+
+    <!-- ==================== MAIN APP ==================== -->
+    <div id="main-app" class="hidden">
+
+        <!-- Sticky Top Header -->
+        <header class="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-slate-100 px-4 py-3 flex items-center justify-between">
+            <div class="flex items-center gap-2 cursor-pointer" onclick="navigateTo('home')">
+                <div class="w-9 h-9 rounded-xl bg-gradient-to-tr from-teal-500 to-emerald-400 flex items-center justify-center shadow-sm">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+                        <path d="M5 7V13C5 16.866 8.13401 20 12 20C15.866 20 19 16.866 19 13V7" stroke="white" stroke-width="2.5" stroke-linecap="round"/>
+                        <circle cx="9.5" cy="9.5" r="2" fill="white"/>
+                        <circle cx="14.5" cy="9.5" r="2" fill="white"/>
+                        <path d="M12 13L14 15L12 17L10 15L12 13Z" fill="#fde047"/>
+                    </svg>
+                </div>
+                <span class="font-extrabold text-lg tracking-tight text-slate-900">UOO <span class="text-teal-600">EARN</span></span>
+            </div>
+            <div class="flex items-center gap-2 bg-slate-100 px-3 py-1.5 rounded-full">
+                <div class="w-6 h-6 rounded-full bg-teal-600 text-white text-xs font-bold flex items-center justify-center" id="header-avatar">U</div>
+                <span class="text-xs font-bold text-slate-800 max-w-[100px] truncate" id="header-username">User</span>
+            </div>
+        </header>
+
+        <!-- ==================== PAGE: HOME (TASKS TO EARN) ==================== -->
+        <main id="page-home" class="px-4 py-4 space-y-5 fade-in">
+
+            <!-- Balance Card (PKR) -->
+            <div class="balance-card rounded-2xl p-5 text-white shadow-xl relative overflow-hidden">
+                <div class="absolute -right-8 -top-8 w-32 h-32 bg-white/10 rounded-full blur-xl"></div>
+                <div class="relative z-10">
+                    <div class="flex justify-between items-start">
+                        <div>
+                            <p class="text-xs text-slate-300 font-medium uppercase tracking-wider">Available Balance</p>
+                            <h2 class="text-3xl font-extrabold mt-1 tracking-tight" id="home-balance">Rs. 0.00</h2>
+                        </div>
+                        <span class="px-2.5 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/30 text-emerald-300 text-[10px] font-semibold">
+                            <i class="fa-solid fa-circle text-[7px] mr-1 animate-pulse"></i>Free Earning
+                        </span>
+                    </div>
+
+                    <div class="mt-5 flex items-center justify-between gap-2">
+                        <div class="flex items-center gap-2">
+                            <span class="px-3 py-1.5 rounded-xl bg-amber-400 text-slate-900 font-extrabold text-[11px] shadow-md">
+                                <i class="fa-solid fa-check-double mr-1"></i>Done: <span id="home-tasks-done">0</span>
+                            </span>
+                        </div>
+                        <div class="flex gap-2">
+                            <button onclick="navigateTo('addtask')" class="px-3.5 py-2 rounded-xl bg-teal-500 hover:bg-teal-400 text-white font-bold text-xs shadow-lg flex items-center gap-1 transition active:scale-95">
+                                <i class="fa-solid fa-plus"></i> Add Task
+                            </button>
+                            <button onclick="openWithdrawModal()" class="px-3.5 py-2 rounded-xl bg-white text-slate-900 hover:bg-slate-100 font-bold text-xs shadow-lg flex items-center gap-1 transition active:scale-95">
+                                <i class="fa-solid fa-wallet text-teal-600"></i> Withdraw
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quick Stats Grid -->
+            <div class="grid grid-cols-3 gap-2.5">
+                <div class="bg-white rounded-2xl p-3 border border-slate-100 shadow-sm text-center">
+                    <p class="text-[10px] font-bold text-slate-400 uppercase">Per Task</p>
+                    <p class="text-sm font-extrabold text-teal-600 mt-0.5" id="stat-worker-reward">Rs. 1</p>
+                </div>
+                <div class="bg-white rounded-2xl p-3 border border-slate-100 shadow-sm text-center">
+                    <p class="text-[10px] font-bold text-slate-400 uppercase">Ref Bonus</p>
+                    <p class="text-sm font-extrabold text-indigo-600 mt-0.5" id="stat-ref-bonus">Rs. 0.50</p>
+                </div>
+                <div class="bg-white rounded-2xl p-3 border border-slate-100 shadow-sm text-center">
+                    <p class="text-[10px] font-bold text-slate-400 uppercase">Min W/D</p>
+                    <p class="text-sm font-extrabold text-slate-800 mt-0.5" id="stat-min-wd">Rs. 500</p>
+                </div>
+            </div>
+
+            <!-- Available Tasks List -->
+            <div class="space-y-3">
+                <div class="flex items-center justify-between">
+                    <h3 class="text-sm font-extrabold text-slate-800 flex items-center gap-1.5">
+                        <i class="fa-solid fa-list-check text-teal-600"></i> Available Tasks
+                    </h3>
+                    <span class="text-[10px] font-bold bg-teal-50 text-teal-700 px-2.5 py-1 rounded-full" id="available-tasks-count">0 Tasks</span>
+                </div>
+                <div id="public-tasks-list" class="space-y-3">
+                    <!-- Populated by JS -->
+                </div>
+            </div>
+
+            <!-- Live Reviews Marquee -->
+            <div class="space-y-1.5">
+                <p class="text-[11px] font-bold text-slate-500 uppercase tracking-wider px-1">Live Activity</p>
+                <div class="overflow-hidden rounded-xl bg-white border border-slate-100 py-2.5 shadow-sm">
+                    <div class="marquee-track" id="reviews-marquee"></div>
+                </div>
+            </div>
+
+            <!-- Invite Friends / Referral Section -->
+            <div class="bg-gradient-to-r from-indigo-600 to-violet-600 rounded-2xl p-4 text-white shadow-lg">
+                <div class="flex items-start justify-between">
+                    <div>
+                        <h3 class="font-bold text-sm flex items-center gap-1.5"><i class="fa-solid fa-users"></i> Invite Friends & Earn Bonus</h3>
+                        <p class="text-[11px] text-indigo-100 mt-0.5">Jab aapka friend regular tasks complete karega, aapko bonus milega!</p>
+                    </div>
+                    <span class="bg-white/20 text-white text-[10px] font-bold px-2 py-1 rounded-lg shrink-0">Team: <span id="home-ref-count">0</span></span>
+                </div>
+                <div class="mt-3 flex items-center gap-2 bg-white/15 backdrop-blur-sm p-2 rounded-xl border border-white/20">
+                    <input type="text" id="ref-link-input" readonly class="bg-transparent text-xs font-mono text-white w-full focus:outline-none truncate">
+                    <button onclick="copyReferralLink()" class="px-3 py-1.5 rounded-lg bg-white text-indigo-700 font-bold text-xs shrink-0 hover:bg-indigo-50 transition active:scale-95">
+                        <i class="fa-regular fa-copy mr-1"></i>Copy
+                    </button>
+                </div>
+            </div>
+        </main>
+
+        <!-- ==================== PAGE: ADD TASK (PROMOTE / CAMPAIGN) ==================== -->
+        <section id="page-addtask" class="px-4 py-4 space-y-4 hidden fade-in">
+            <div class="flex items-center justify-between">
+                <div>
+                    <h2 class="text-lg font-extrabold text-slate-900">Add New Task</h2>
+                    <p class="text-[11px] text-slate-500">Apni TikTok, Instagram, YT ya Facebook post promote karein</p>
+                </div>
+            </div>
+
+            <form onsubmit="submitNewTask(event)" class="bg-white rounded-2xl p-4 shadow-sm border border-slate-100 space-y-3.5">
+                <!-- Platform Selection -->
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1.5">1. Select Platform</label>
+                    <select id="task-platform" onchange="onPlatformChange()" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-sm font-semibold focus:ring-2 focus:ring-teal-500 outline-none">
+                        <option value="TikTok">TikTok</option>
+                        <option value="Instagram">Instagram</option>
+                        <option value="YouTube">YouTube</option>
+                        <option value="Facebook">Facebook</option>
+                        <option value="Other">Other (Khud Likhein)</option>
+                    </select>
+                </div>
+
+                <!-- Custom Platform Name (if Other) -->
+                <div id="custom-platform-div" class="hidden">
+                    <label class="block text-xs font-bold text-slate-700 mb-1">App / Website Name</label>
+                    <input type="text" id="task-custom-platform" placeholder="e.g., SnackVideo, Telegram, Website" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:ring-2 focus:ring-teal-500 outline-none">
+                </div>
+
+                <!-- Action Type -->
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1.5">2. Select Task Type</label>
+                    <select id="task-action" onchange="onActionChange()" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-sm font-semibold focus:ring-2 focus:ring-teal-500 outline-none">
+                        <!-- Dynamically populated -->
+                    </select>
+                </div>
+
+                <!-- Custom Action (if Other) -->
+                <div id="custom-action-div" class="hidden">
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Task Details (Kya karna hai?)</label>
+                    <input type="text" id="task-custom-action" placeholder="e.g., App download karein, Vote karein..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:ring-2 focus:ring-teal-500 outline-none">
+                </div>
+
+                <!-- Target Link -->
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">3. Account / Video / Post Link</label>
+                    <input type="url" id="task-link" required placeholder="https://..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:ring-2 focus:ring-teal-500 outline-none">
+                </div>
+
+                <!-- Price Per Subscriber & Quantity -->
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Price / Sub (Min Rs. <span id="lbl-min-price">3</span>)</label>
+                        <input type="number" id="task-price" oninput="calcTaskTotal()" min="3" step="0.5" value="3" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-extrabold text-teal-700 focus:ring-2 focus:ring-teal-500 outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Total Subscribers</label>
+                        <input type="number" id="task-qty" oninput="calcTaskTotal()" min="1" value="34" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-extrabold text-slate-800 focus:ring-2 focus:ring-teal-500 outline-none">
+                    </div>
+                </div>
+
+                <!-- Live Total Calculation Box -->
+                <div class="p-3.5 rounded-xl bg-slate-900 text-white flex items-center justify-between">
+                    <div>
+                        <p class="text-[10px] text-slate-300 uppercase font-bold">Total Payment Required</p>
+                        <p class="text-[10px] text-amber-300" id="task-min-warning">Min Total Order: Rs. 100</p>
+                    </div>
+                    <p class="text-xl font-extrabold text-emerald-400" id="task-total-display">Rs. 102</p>
+                </div>
+
+                <!-- Payment Details Box -->
+                <div class="bg-teal-50 border border-teal-200 rounded-xl p-3.5 space-y-2">
+                    <p class="text-xs font-extrabold text-teal-900"><i class="fa-solid fa-wallet mr-1"></i> Pehle Payment Send Karein:</p>
+                    <div class="flex items-center justify-between text-xs bg-white p-2.5 rounded-lg border border-teal-100">
+                        <div>
+                            <p class="font-bold text-slate-800" id="sys-pay-method">EasyPaisa</p>
+                            <p class="font-mono font-extrabold text-teal-700 text-sm" id="sys-pay-num">03455672710</p>
+                            <p class="text-[11px] font-semibold text-slate-600" id="sys-pay-name">Ishrat Bibi</p>
+                        </div>
+                        <button type="button" onclick="copyPayNumber()" class="px-3 py-1.5 rounded-lg bg-teal-600 text-white text-xs font-bold shadow">Copy No.</button>
+                    </div>
+                    <div class="grid grid-cols-1 gap-2.5 pt-1">
+                        <div>
+                            <label class="block text-[11px] font-bold text-slate-700 mb-1">Transaction ID (TID)</label>
+                            <input type="text" id="task-tid" required placeholder="Enter payment TID" class="w-full px-3 py-2 rounded-lg border border-teal-200 bg-white text-xs font-mono focus:ring-2 focus:ring-teal-500 outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-bold text-slate-700 mb-1">Sender Account Holder Name</label>
+                            <input type="text" id="task-sender" required placeholder="Jis account se paise bheje uska naam" class="w-full px-3 py-2 rounded-lg border border-teal-200 bg-white text-xs focus:ring-2 focus:ring-teal-500 outline-none">
+                        </div>
+                    </div>
+                </div>
+
+                <button type="submit" id="submit-task-btn" class="w-full py-3.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-bold text-sm shadow-lg transition">
+                    Submit Task for Approval <i class="fa-solid fa-paper-plane ml-1"></i>
+                </button>
+            </form>
+        </section>
+
+        <!-- ==================== PAGE: MY CAMPAIGNS (PENDING / APPROVED / REJECTED) ==================== -->
+        <section id="page-mycampaigns" class="px-4 py-4 space-y-4 hidden fade-in">
+            <div>
+                <h2 class="text-lg font-extrabold text-slate-900">My Campaigns</h2>
+                <p class="text-[11px] text-slate-500">Aap ke add kiye huay tasks. Rejected tasks 24 hours baad auto-delete ho jayenge.</p>
+            </div>
+            <div id="my-campaigns-list" class="space-y-3">
+                <p class="text-xs text-slate-400">Abhi aap ne koi task add nahi kiya.</p>
+            </div>
+        </section>
+
+        <!-- ==================== PAGE: WALLET ==================== -->
+        <section id="page-wallet" class="px-4 py-4 space-y-4 hidden fade-in">
+            <h2 class="text-lg font-extrabold text-slate-900">My Wallet</h2>
+            <div class="balance-card rounded-2xl p-5 text-white shadow-lg">
+                <p class="text-xs text-slate-300">Total Available Balance</p>
+                <h3 class="text-3xl font-extrabold mt-1" id="wallet-balance">Rs. 0.00</h3>
+                <p class="text-[11px] text-teal-200 mt-2">Minimum Withdrawal Limit: <strong id="wallet-min-wd">Rs. 500</strong></p>
+                <button onclick="openWithdrawModal()" class="mt-4 w-full py-2.5 rounded-xl bg-white text-slate-900 font-bold text-sm hover:bg-slate-100 transition">
+                    <i class="fa-solid fa-money-bill-wave text-teal-600 mr-1"></i> Request Withdrawal
+                </button>
+            </div>
+
+            <div class="bg-white rounded-2xl p-4 border border-slate-100 shadow-sm">
+                <h3 class="text-sm font-bold text-slate-800 mb-3">Withdrawal History</h3>
+                <div id="wallet-history" class="space-y-2.5">
+                    <p class="text-xs text-slate-400">No withdrawal requests yet.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== PAGE: PROFILE ==================== -->
+        <section id="page-profile" class="px-4 py-4 space-y-4 hidden fade-in">
+            <h2 class="text-lg font-extrabold text-slate-900">My Profile</h2>
+            <div class="bg-white rounded-2xl p-5 border border-slate-100 shadow-sm flex flex-col items-center text-center">
+                <div class="w-16 h-16 rounded-full bg-teal-600 text-white text-2xl font-extrabold flex items-center justify-center mb-3" id="profile-avatar">U</div>
+                <h3 class="text-lg font-bold text-slate-900" id="profile-name">User Name</h3>
+                <p class="text-xs text-slate-500" id="profile-email">user@email.com</p>
+                <div class="mt-4 w-full space-y-2 text-left text-xs">
+                    <div class="flex justify-between p-3 bg-slate-50 rounded-xl">
+                        <span class="text-slate-500">Referral Code</span>
+                        <span class="font-bold text-slate-800" id="profile-refcode">UOO0000</span>
+                    </div>
+                    <div class="flex justify-between p-3 bg-slate-50 rounded-xl">
+                        <span class="text-slate-500">Tasks Completed</span>
+                        <span class="font-bold text-teal-600" id="profile-tasks-done">0</span>
+                    </div>
+                    <div class="flex justify-between p-3 bg-slate-50 rounded-xl">
+                        <span class="text-slate-500">Total Referrals</span>
+                        <span class="font-bold text-indigo-600" id="profile-refs">0</span>
+                    </div>
+                </div>
+                <button onclick="handleLogout()" class="mt-5 w-full py-2.5 rounded-xl bg-rose-50 text-rose-600 font-bold text-xs hover:bg-rose-100 transition">
+                    <i class="fa-solid fa-right-from-bracket mr-1"></i> Logout Account
+                </button>
+            </div>
+        </section>
+
+        <!-- ==================== BOTTOM MENU BAR ==================== -->
+        <nav class="fixed bottom-3 left-1/2 -translate-x-1/2 w-[94%] max-w-[450px] bg-white/95 backdrop-blur-lg border border-slate-200/80 shadow-2xl rounded-full px-2 py-2 flex items-center justify-around z-40">
+            <button onclick="navigateTo('home')" data-nav="home" class="nav-btn flex flex-col items-center gap-0.5 text-teal-600 transition px-2">
+                <i class="fa-solid fa-house text-base"></i>
+                <span class="text-[10px] font-bold">Tasks</span>
+            </button>
+            <button onclick="navigateTo('addtask')" data-nav="addtask" class="nav-btn flex flex-col items-center gap-0.5 text-slate-400 transition px-2">
+                <i class="fa-solid fa-circle-plus text-base"></i>
+                <span class="text-[10px] font-bold">Add Task</span>
+            </button>
+            <button onclick="navigateTo('mycampaigns')" data-nav="mycampaigns" class="nav-btn flex flex-col items-center gap-0.5 text-slate-400 transition px-2">
+                <i class="fa-solid fa-bullhorn text-base"></i>
+                <span class="text-[10px] font-bold">My Ads</span>
+            </button>
+            <button onclick="navigateTo('wallet')" data-nav="wallet" class="nav-btn flex flex-col items-center gap-0.5 text-slate-400 transition px-2">
+                <i class="fa-solid fa-wallet text-base"></i>
+                <span class="text-[10px] font-bold">Wallet</span>
+            </button>
+            <button onclick="navigateTo('profile')" data-nav="profile" class="nav-btn flex flex-col items-center gap-0.5 text-slate-400 transition px-2">
+                <i class="fa-solid fa-user text-base"></i>
+                <span class="text-[10px] font-bold">Profile</span>
+            </button>
+        </nav>
+    </div>
+
+    <!-- ==================== MODAL: WITHDRAWAL ==================== -->
+    <div id="withdraw-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white w-full max-w-sm rounded-3xl p-5 shadow-2xl fade-in">
+            <div class="flex justify-between items-center mb-4">
+                <h3 class="text-base font-extrabold text-slate-900">Withdraw Funds (Rs.)</h3>
+                <button onclick="closeWithdrawModal()" class="w-8 h-8 rounded-full bg-slate-100 text-slate-500 hover:bg-slate-200"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <form onsubmit="submitWithdrawal(event)" class="space-y-3">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Select Method</label>
+                    <div class="grid grid-cols-2 gap-2">
+                        <label class="cursor-pointer">
+                            <input type="radio" name="w-method" value="EasyPaisa" checked class="peer hidden">
+                            <div class="p-2.5 text-center rounded-xl border border-slate-200 text-xs font-bold peer-checked:border-emerald-500 peer-checked:bg-emerald-50 peer-checked:text-emerald-700">EasyPaisa</div>
+                        </label>
+                        <label class="cursor-pointer">
+                            <input type="radio" name="w-method" value="JazzCash" class="peer hidden">
+                            <div class="p-2.5 text-center rounded-xl border border-slate-200 text-xs font-bold peer-checked:border-rose-500 peer-checked:bg-rose-50 peer-checked:text-rose-700">JazzCash</div>
+                        </label>
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Account Holder Name</label>
+                    <input type="text" id="w-acc-name" required placeholder="Full Name" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-xs focus:ring-2 focus:ring-teal-500 outline-none">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Account Number</label>
+                    <input type="text" id="w-acc-num" required placeholder="03001234567" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-xs focus:ring-2 focus:ring-teal-500 outline-none">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Amount in Rs. (Min Rs. <span id="modal-min-wd">500</span>)</label>
+                    <input type="number" id="w-amount" required min="500" placeholder="500" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-xs font-bold focus:ring-2 focus:ring-teal-500 outline-none">
+                </div>
+                <button type="submit" class="w-full py-3 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-bold text-xs shadow-lg">Submit Withdrawal Request</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL: ADMIN PASSWORD ==================== -->
+    <div id="admin-pass-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white w-full max-w-xs rounded-3xl p-5 shadow-2xl fade-in text-center">
+            <div class="w-12 h-12 rounded-full bg-slate-900 text-white flex items-center justify-center mx-auto mb-3">
+                <i class="fa-solid fa-lock"></i>
+            </div>
+            <h3 class="text-base font-extrabold text-slate-900">Admin Access</h3>
+            <p class="text-[11px] text-slate-500 mb-4">Enter admin passcode to continue</p>
+            <input type="password" id="admin-pass-input" placeholder="••••••" class="w-full text-center tracking-widest px-3 py-2.5 rounded-xl border border-slate-200 text-sm font-bold mb-3 focus:ring-2 focus:ring-slate-900 outline-none">
+            <div class="flex gap-2">
+                <button onclick="closeAdminPassModal()" class="flex-1 py-2.5 rounded-xl bg-slate-100 text-slate-600 font-bold text-xs">Cancel</button>
+                <button onclick="verifyAdminPass()" class="flex-1 py-2.5 rounded-xl bg-slate-900 text-white font-bold text-xs">Unlock</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== ADMIN PANEL (FULL CONTROL) ==================== -->
+    <div id="admin-panel" class="fixed inset-0 bg-slate-50 z-50 hidden overflow-y-auto">
+        <div class="max-w-md mx-auto min-h-screen bg-white shadow-xl flex flex-col">
+            <div class="bg-slate-900 text-white p-4 flex items-center justify-between sticky top-0 z-10">
+                <div>
+                    <h2 class="font-extrabold text-base flex items-center gap-2"><i class="fa-solid fa-shield-halved text-teal-400"></i> Admin Master Panel</h2>
+                    <p class="text-[10px] text-slate-400">Profit Control, Tasks, Settings & Withdrawals</p>
+                </div>
+                <button onclick="closeAdminPanel()" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-bold">Close</button>
+            </div>
+
+            <div class="p-4 space-y-5">
+                <!-- Profit Overview Card -->
+                <div class="bg-gradient-to-r from-emerald-600 to-teal-700 text-white rounded-2xl p-4 shadow-md">
+                    <p class="text-[10px] uppercase font-bold text-emerald-100">Guaranteed Admin Profit Summary</p>
+                    <div class="grid grid-cols-2 gap-3 mt-2">
+                        <div class="bg-white/15 rounded-xl p-2.5">
+                            <p class="text-[10px] text-emerald-100">Est. Total Revenue</p>
+                            <p class="text-lg font-extrabold" id="admin-total-revenue">Rs. 0</p>
+                        </div>
+                        <div class="bg-white/15 rounded-xl p-2.5">
+                            <p class="text-[10px] text-emerald-100">Net Admin Profit</p>
+                            <p class="text-lg font-extrabold text-amber-300" id="admin-net-profit">Rs. 0</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 1. System Settings (All Controls) -->
+                <div class="bg-slate-50 p-4 rounded-2xl border border-slate-200 space-y-3">
+                    <h3 class="text-xs font-extrabold text-slate-800 uppercase"><i class="fa-solid fa-sliders mr-1 text-teal-600"></i> System Profit & Rules Settings</h3>
+                    <div class="grid grid-cols-2 gap-2.5 text-xs">
+                        <div>
+                            <label class="font-bold text-slate-600 text-[10px]">Min Price / Task (Rs.)</label>
+                            <input type="number" step="0.5" id="set-min-price" class="w-full px-2.5 py-1.5 border rounded-lg font-bold">
+                        </div>
+                        <div>
+                            <label class="font-bold text-slate-600 text-[10px]">Min Total Order (Rs.)</label>
+                            <input type="number" id="set-min-total" class="w-full px-2.5 py-1.5 border rounded-lg font-bold">
+                        </div>
+                        <div>
+                            <label class="font-bold text-slate-600 text-[10px]">Worker Reward (Rs.)</label>
+                            <input type="number" step="0.5" id="set-worker-reward" class="w-full px-2.5 py-1.5 border rounded-lg font-bold text-teal-700">
+                        </div>
+                        <div>
+                            <label class="font-bold text-slate-600 text-[10px]">Referral Bonus (Rs.)</label>
+                            <input type="number" step="0.1" id="set-ref-bonus" class="w-full px-2.5 py-1.5 border rounded-lg font-bold text-indigo-700">
+                        </div>
+                        <div>
+                            <label class="font-bold text-slate-600 text-[10px]">Min Withdraw (Rs.)</label>
+                            <input type="number" id="set-min-wd" class="w-full px-2.5 py-1.5 border rounded-lg font-bold">
+                        </div>
+                        <div>
+                            <label class="font-bold text-slate-600 text-[10px]">Payment Account Name</label>
+                            <input type="text" id="set-pay-name" class="w-full px-2.5 py-1.5 border rounded-lg font-bold">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="font-bold text-slate-600 text-[10px]">EasyPaisa / Payment Number</label>
+                        <input type="text" id="set-pay-num" class="w-full px-2.5 py-1.5 border rounded-lg font-mono font-bold text-xs">
+                    </div>
+                    <button onclick="saveAdminSettings()" class="w-full py-2.5 rounded-xl bg-slate-900 text-white font-bold text-xs">Save All Settings</button>
+                </div>
+
+                <!-- 2. Task Approval Requests -->
+                <div class="bg-amber-50 p-4 rounded-2xl border border-amber-200">
+                    <h3 class="text-xs font-extrabold text-amber-900 uppercase mb-2"><i class="fa-solid fa-bullhorn mr-1"></i> Task Requests (Approve / Reject)</h3>
+                    <div id="admin-tasks-list" class="space-y-2.5 max-h-64 overflow-y-auto"></div>
+                </div>
+
+                <!-- 3. Pending Withdrawals -->
+                <div class="bg-slate-50 p-4 rounded-2xl border border-slate-200">
+                    <h3 class="text-xs font-extrabold text-slate-800 uppercase mb-2"><i class="fa-solid fa-money-bill-transfer mr-1"></i> Withdrawal Requests (Rs.)</h3>
+                    <div id="admin-withdrawals-list" class="space-y-2.5 max-h-52 overflow-y-auto"></div>
+                </div>
+
+                <!-- 4. Users Balance Manager -->
+                <div class="bg-slate-50 p-4 rounded-2xl border border-slate-200">
+                    <h3 class="text-xs font-extrabold text-slate-800 uppercase mb-2">Users Balance Manager (Rs.)</h3>
+                    <input type="text" id="admin-user-search" oninput="renderAdminUsers()" placeholder="Search by name or email..." class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs mb-3">
+                    <div id="admin-users-list" class="space-y-2 max-h-52 overflow-y-auto"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Custom Toast Notification -->
+    <div id="toast" class="fixed top-5 left-1/2 -translate-x-1/2 z-[120] hidden px-4 py-2.5 rounded-xl bg-slate-900 text-white text-xs font-bold shadow-2xl flex items-center gap-2 fade-in">
+        <i class="fa-solid fa-circle-info text-teal-400"></i>
+        <span id="toast-msg">Message</span>
+    </div>
+
+    <!-- Loading Overlay -->
+    <div id="loading-overlay" class="fixed inset-0 bg-slate-900/70 backdrop-blur-sm z-[130] hidden flex flex-col items-center justify-center p-6">
+        <div class="bg-white rounded-3xl p-6 w-full max-w-[240px] text-center shadow-2xl fade-in">
+            <i class="fa-solid fa-spinner fa-spin text-teal-600 text-3xl mb-3"></i>
+            <p class="text-sm font-extrabold text-slate-800" id="loading-text">Please wait...</p>
+        </div>
+    </div>
+
+</div>
+
+<script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getFirestore, doc, getDoc, setDoc, deleteDoc, collection, onSnapshot, initializeFirestore } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    const firebaseConfig = {
+        apiKey: "AIzaSyBFq9u7GtnKiIxIYl03ShM3ruVliaBQ8XY",
+        authDomain: "uoo-earn.firebaseapp.com",
+        projectId: "uoo-earn",
+        storageBucket: "uoo-earn.firebasestorage.app",
+        messagingSenderId: "242350607406",
+        appId: "1:242350607406:web:bdbb0cf5f9986dfc5ae3bf",
+        measurementId: "G-F6R8SDC05C"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = initializeFirestore(app, {
+        experimentalForceLongPolling: true,
+        useFetchStreams: false
+    });
+
+    // ==================== CONSTANTS & DEFAULT SETTINGS ====================
+    const STORAGE_KEY_CURRENT = 'uoo_earn_current_user';
+    const ADMIN_PASSCODE = '626277';
+    const SITE_REF_BASE_URL = 'https://jobjanoopk-ux.github.io/Uoo-Earn/';
+
+    let sysSettings = {
+        minPricePerTask: 3,
+        minTotalOrder: 100,
+        workerReward: 1,
+        refBonus: 0.5,
+        minWithdraw: 500,
+        payNumber: '03455672710',
+        payName: 'Ishrat Bibi'
+    };
+
+    const PLATFORM_ACTIONS = {
+        TikTok: ['Follow', 'Like Video', 'Comment', 'Repost', 'Other'],
+        Instagram: ['Follow', 'Like Post', 'Comment', 'Add to Story', 'Other'],
+        YouTube: ['Subscribe', 'Like Video', 'Comment', 'Watch & Share', 'Other'],
+        Facebook: ['Follow / Like Page', 'Like Post', 'Comment', 'Share', 'Other'],
+        Other: ['Other']
+    };
+
+    let usersCache = [];
+    let tasksCache = [];
+    let withdrawalsCache = [];
+    let openedTaskIds = new Set();
+
+    // ==================== HELPERS ====================
+    function showLoading(label = 'Loading...') {
+        document.getElementById('loading-text').textContent = label;
+        document.getElementById('loading-overlay').classList.remove('hidden');
+    }
+    function hideLoading() {
+        document.getElementById('loading-overlay').classList.add('hidden');
+    }
+    function showToast(msg) {
+        const t = document.getElementById('toast');
+        document.getElementById('toast-msg').textContent = msg;
+        t.classList.remove('hidden');
+        setTimeout(() => t.classList.add('hidden'), 3000);
+    }
+    function copyText(text, successMsg = 'Copied!') {
+        const input = document.createElement('input');
+        input.value = text;
+        document.body.appendChild(input);
+        input.select();
+        document.execCommand('copy');
+        document.body.removeChild(input);
+        showToast(successMsg);
+    }
+    function copyPayNumber() { copyText(sysSettings.payNumber, 'Payment number copied!'); }
+    function copyReferralLink() { copyText(document.getElementById('ref-link-input').value, 'Referral link copied!'); }
+
+    function getPlatformBadge(platform) {
+        if (platform === 'TikTok') return { icon: 'fa-brands fa-tiktok', color: 'bg-slate-900 text-white' };
+        if (platform === 'Instagram') return { icon: 'fa-brands fa-instagram', color: 'bg-gradient-to-tr from-amber-500 via-rose-500 to-purple-600 text-white' };
+        if (platform === 'YouTube') return { icon: 'fa-brands fa-youtube', color: 'bg-red-600 text-white' };
+        if (platform === 'Facebook') return { icon: 'fa-brands fa-facebook-f', color: 'bg-blue-600 text-white' };
+        return { icon: 'fa-solid fa-globe', color: 'bg-teal-600 text-white' };
+    }
+
+    // ==================== REAL-TIME SYNC ====================
+    function startRealtimeSync() {
+        onSnapshot(doc(db, 'uoo_earn_config', 'settings'), (snap) => {
+            if (snap.exists()) {
+                sysSettings = { ...sysSettings, ...snap.data() };
+            }
+            applySettingsToUI();
+        });
+
+        onSnapshot(collection(db, 'uoo_earn_users'), (snap) => {
+            usersCache = [];
+            snap.forEach((d) => usersCache.push(d.data()));
+            if (getCurrentUser()) routeUserScreen();
+            if (!document.getElementById('admin-panel').classList.contains('hidden')) renderAdminUsers();
+        });
+
+        onSnapshot(collection(db, 'uoo_earn_tasks'), async (snap) => {
+            tasksCache = [];
+            const now = Date.now();
+            snap.forEach((d) => {
+                const t = d.data();
+                // Auto-delete rejected tasks after 24 hours (86400000 ms)
+                if (t.status === 'Rejected' && t.rejectedAt && (now - t.rejectedAt > 86400000)) {
+                    deleteDoc(doc(db, 'uoo_earn_tasks', String(t.id))).catch(() => {});
+                } else {
+                    tasksCache.push(t);
+                }
+            });
+            if (getCurrentUser()) {
+                renderPublicTasks();
+                renderMyCampaigns();
+            }
+            if (!document.getElementById('admin-panel').classList.contains('hidden')) {
+                renderAdminTasks();
+                updateAdminProfitStats();
+            }
+        });
+
+        onSnapshot(collection(db, 'uoo_earn_withdrawals'), (snap) => {
+            withdrawalsCache = [];
+            snap.forEach((d) => withdrawalsCache.push(d.data()));
+            if (getCurrentUser()) renderUserData();
+            if (!document.getElementById('admin-panel').classList.contains('hidden')) renderAdminWithdrawals();
+        });
+    }
+
+    function applySettingsToUI() {
+        document.getElementById('stat-worker-reward').textContent = `Rs. ${sysSettings.workerReward}`;
+        document.getElementById('stat-ref-bonus').textContent = `Rs. ${sysSettings.refBonus}`;
+        document.getElementById('stat-min-wd').textContent = `Rs. ${sysSettings.minWithdraw}`;
+        document.getElementById('wallet-min-wd').textContent = `Rs. ${sysSettings.minWithdraw}`;
+        document.getElementById('modal-min-wd').textContent = sysSettings.minWithdraw;
+        document.getElementById('w-amount').min = sysSettings.minWithdraw;
+        document.getElementById('lbl-min-price').textContent = sysSettings.minPricePerTask;
+        document.getElementById('task-price').min = sysSettings.minPricePerTask;
+        document.getElementById('sys-pay-num').textContent = sysSettings.payNumber;
+        document.getElementById('sys-pay-name').textContent = sysSettings.payName;
+        calcTaskTotal();
+    }
+
+    function getCurrentUser() {
+        const email = localStorage.getItem(STORAGE_KEY_CURRENT);
+        if (!email) return null;
+        return usersCache.find(u => u.email === email) || null;
+    }
+
+    async function updateUser(updatedUser) {
+        const idx = usersCache.findIndex(u => u.email === updatedUser.email);
+        if (idx !== -1) usersCache[idx] = updatedUser;
+        else usersCache.push(updatedUser);
+        await setDoc(doc(db, 'uoo_earn_users', updatedUser.email), updatedUser);
+    }
+
+    // ==================== AUTH ====================
+    function switchAuthTab(tab) {
+        const lf = document.getElementById('login-form');
+        const sf = document.getElementById('signup-form');
+        const tl = document.getElementById('tab-login');
+        const ts = document.getElementById('tab-signup');
+        if (tab === 'login') {
+            lf.classList.remove('hidden'); sf.classList.add('hidden');
+            tl.className = 'flex-1 py-2.5 text-sm font-semibold rounded-lg bg-white text-slate-900 shadow-sm transition';
+            ts.className = 'flex-1 py-2.5 text-sm font-semibold rounded-lg text-slate-600 transition';
+        } else {
+            sf.classList.remove('hidden'); lf.classList.add('hidden');
+            ts.className = 'flex-1 py-2.5 text-sm font-semibold rounded-lg bg-white text-slate-900 shadow-sm transition';
+            tl.className = 'flex-1 py-2.5 text-sm font-semibold rounded-lg text-slate-600 transition';
+        }
+    }
+
+    async function handleSignup(e) {
+        e.preventDefault();
+        const name = document.getElementById('signup-name').value.trim();
+        const email = document.getElementById('signup-email').value.trim().toLowerCase();
+        const password = document.getElementById('signup-password').value;
+        const refInput = document.getElementById('signup-ref').value.trim().toUpperCase();
+
+        showLoading('Creating Account...');
+        try {
+            let existingUser = usersCache.find(u => u.email === email);
+            if (!existingUser) {
+                const snap = await getDoc(doc(db, 'uoo_earn_users', email));
+                if (snap.exists()) existingUser = snap.data();
+            }
+            if (existingUser) {
+                hideLoading();
+                showToast('Email already registered! Please login.');
+                return;
+            }
+
+            if (refInput) {
+                let refUser = usersCache.find(u => u.refCode === refInput);
+                if (refUser) {
+                    refUser.referrals = (refUser.referrals || 0) + 1;
+                    updateUser(refUser).catch(() => {});
+                }
+            }
+
+            const newUser = {
+                name, email, password,
+                balanceRs: 0,
+                refCode: 'UOO' + Math.floor(1000 + Math.random() * 9000),
+                referredBy: refInput || null,
+                referrals: 0,
+                completedTasks: []
+            };
+
+            usersCache.push(newUser);
+            localStorage.setItem(STORAGE_KEY_CURRENT, email);
+            await updateUser(newUser);
+
+            hideLoading();
+            showToast('Welcome to UOO EARN!');
+            routeUserScreen();
+        } catch (err) {
+            hideLoading();
+            showToast('Network error! Try again.');
+        }
+    }
+
+    async function handleLogin(e) {
+        e.preventDefault();
+        const email = document.getElementById('login-email').value.trim().toLowerCase();
+        const password = document.getElementById('login-password').value;
+
+        showLoading('Logging in...');
+        try {
+            let user = usersCache.find(u => u.email === email);
+            if (!user) {
+                const snap = await getDoc(doc(db, 'uoo_earn_users', email));
+                if (snap.exists()) {
+                    user = snap.data();
+                    usersCache.push(user);
+                }
+            }
+            if (!user || user.password !== password) {
+                hideLoading();
+                showToast('Invalid email or password!');
+                return;
+            }
+            localStorage.setItem(STORAGE_KEY_CURRENT, email);
+            hideLoading();
+            showToast('Login successful!');
+            routeUserScreen();
+        } catch (err) {
+            hideLoading();
+            showToast('Network error! Try again.');
+        }
+    }
+
+    function handleLogout() {
+        localStorage.removeItem(STORAGE_KEY_CURRENT);
+        routeUserScreen();
+        showToast('Logged out successfully.');
+    }
+
+    // ==================== ROUTING & NAVIGATION ====================
+    function routeUserScreen() {
+        const user = getCurrentUser();
+        const authEl = document.getElementById('auth-screen');
+        const mainEl = document.getElementById('main-app');
+        if (!user) {
+            authEl.classList.remove('hidden');
+            mainEl.classList.add('hidden');
+            return;
+        }
+        authEl.classList.add('hidden');
+        mainEl.classList.remove('hidden');
+        renderReviews();
+        renderUserData();
+        renderPublicTasks();
+        renderMyCampaigns();
+    }
+
+    function navigateTo(page) {
+        ['home', 'addtask', 'mycampaigns', 'wallet', 'profile'].forEach(p => {
+            document.getElementById('page-' + p).classList.add('hidden');
+        });
+        document.getElementById('page-' + page).classList.remove('hidden');
+
+        document.querySelectorAll('.nav-btn').forEach(btn => {
+            if (btn.dataset.nav === page) {
+                btn.classList.remove('text-slate-400');
+                btn.classList.add('text-teal-600');
+            } else {
+                btn.classList.remove('text-teal-600');
+                btn.classList.add('text-slate-400');
+            }
+        });
+        if (page === 'home') renderPublicTasks();
+        if (page === 'mycampaigns') renderMyCampaigns();
+        if (page === 'wallet' || page === 'profile') renderUserData();
+    }
+
+    function renderUserData() {
+        const user = getCurrentUser();
+        if (!user) return;
+        const bal = Number(user.balanceRs || 0).toFixed(2);
+        const doneCount = (user.completedTasks || []).length;
+
+        document.getElementById('header-username').textContent = user.name;
+        document.getElementById('header-avatar').textContent = user.name.charAt(0).toUpperCase();
+        document.getElementById('profile-name').textContent = user.name;
+        document.getElementById('profile-email').textContent = user.email;
+        document.getElementById('profile-avatar').textContent = user.name.charAt(0).toUpperCase();
+        document.getElementById('profile-refcode').textContent = user.refCode;
+        document.getElementById('profile-tasks-done').textContent = doneCount;
+        document.getElementById('profile-refs').textContent = user.referrals || 0;
+
+        document.getElementById('home-balance').textContent = `Rs. ${bal}`;
+        document.getElementById('wallet-balance').textContent = `Rs. ${bal}`;
+        document.getElementById('home-tasks-done').textContent = doneCount;
+        document.getElementById('home-ref-count').textContent = user.referrals || 0;
+        document.getElementById('ref-link-input').value = `${SITE_REF_BASE_URL}?ref=${user.refCode}`;
+
+        const userWithdrawals = withdrawalsCache.filter(w => w.userEmail === user.email);
+        const wHist = document.getElementById('wallet-history');
+        if (userWithdrawals.length > 0) {
+            wHist.innerHTML = userWithdrawals.slice().sort((a, b) => b.id - a.id).map(w => {
+                const statusColor = w.status === 'Approved' ? 'bg-emerald-100 text-emerald-700' : w.status === 'Rejected' ? 'bg-rose-100 text-rose-700' : 'bg-amber-100 text-amber-700';
+                return `
+                <div class="p-3 bg-slate-50 rounded-xl border border-slate-100 flex justify-between items-center">
+                    <div>
+                        <p class="text-xs font-bold text-slate-800">Rs. ${Number(w.amount).toFixed(0)} • ${w.method}</p>
+                        <p class="text-[10px] text-slate-500">${w.accName} (${w.accNum})</p>
+                    </div>
+                    <span class="px-2 py-1 rounded-md text-[10px] font-bold ${statusColor}">${w.status}</span>
+                </div>`;
+            }).join('');
+        } else {
+            wHist.innerHTML = '<p class="text-xs text-slate-400">No withdrawal requests yet.</p>';
+        }
+    }
+
+    // ==================== ADD TASK FORM LOGIC ====================
+    function onPlatformChange() {
+        const plat = document.getElementById('task-platform').value;
+        document.getElementById('custom-platform-div').classList.toggle('hidden', plat !== 'Other');
+        const actionSel = document.getElementById('task-action');
+        const actions = PLATFORM_ACTIONS[plat] || ['Other'];
+        actionSel.innerHTML = actions.map(a => `<option value="${a}">${a}</option>`).join('');
+        onActionChange();
+    }
+
+    function onActionChange() {
+        const act = document.getElementById('task-action').value;
+        document.getElementById('custom-action-div').classList.toggle('hidden', act !== 'Other');
+    }
+
+    function calcTaskTotal() {
+        const price = parseFloat(document.getElementById('task-price').value) || 0;
+        const qty = parseInt(document.getElementById('task-qty').value) || 0;
+        const total = price * qty;
+        document.getElementById('task-total-display').textContent = `Rs. ${total.toFixed(0)}`;
+
+        const warn = document.getElementById('task-min-warning');
+        if (price < sysSettings.minPricePerTask) {
+            warn.textContent = `Error: Minimum price Rs. ${sysSettings.minPricePerTask} per task!`;
+            warn.className = 'text-[10px] text-rose-400 font-bold';
+        } else if (total < sysSettings.minTotalOrder) {
+            warn.textContent = `Error: Minimum total Rs. ${sysSettings.minTotalOrder} zaroori hai!`;
+            warn.className = 'text-[10px] text-rose-400 font-bold';
+        } else {
+            warn.textContent = `Valid Order! (${qty} × Rs. ${price})`;
+            warn.className = 'text-[10px] text-emerald-300 font-bold';
+        }
+    }
+
+    async function submitNewTask(e) {
+        e.preventDefault();
+        const user = getCurrentUser();
+        if (!user) return;
+
+        const platformSel = document.getElementById('task-platform').value;
+        const platform = platformSel === 'Other' ? (document.getElementById('task-custom-platform').value.trim() || 'Other') : platformSel;
+        const actionSel = document.getElementById('task-action').value;
+        const action = actionSel === 'Other' ? (document.getElementById('task-custom-action').value.trim() || 'Custom Task') : actionSel;
+        const link = document.getElementById('task-link').value.trim();
+        const pricePerTask = parseFloat(document.getElementById('task-price').value);
+        const qty = parseInt(document.getElementById('task-qty').value);
+        const totalAmount = pricePerTask * qty;
+        const tid = document.getElementById('task-tid').value.trim();
+        const senderName = document.getElementById('task-sender').value.trim();
+
+        if (pricePerTask < sysSettings.minPricePerTask) {
+            showToast(`Minimum price Rs. ${sysSettings.minPricePerTask} honi chahiye!`);
+            return;
+        }
+        if (totalAmount < sysSettings.minTotalOrder) {
+            showToast(`Minimum total order Rs. ${sysSettings.minTotalOrder} hona chahiye!`);
+            return;
+        }
+
+        showLoading('Submitting Task...');
+        try {
+            const id = Date.now();
+            const taskObj = {
+                id,
+                ownerEmail: user.email,
+                ownerName: user.name,
+                platform,
+                action,
+                link,
+                pricePerTask,
+                qty,
+                completedCount: 0,
+                totalAmount,
+                tid,
+                senderName,
+                status: 'Pending',
+                createdAt: new Date().toLocaleString(),
+                rejectedAt: null
+            };
+            await setDoc(doc(db, 'uoo_earn_tasks', String(id)), taskObj);
+            hideLoading();
+            showToast('Task submitted! Admin approve karega to live hoga.');
+            e.target.reset();
+            onPlatformChange();
+            calcTaskTotal();
+            navigateTo('mycampaigns');
+        } catch (err) {
+            hideLoading();
+            showToast('Error submitting task. Try again.');
+        }
+    }
+
+    // ==================== PUBLIC TASKS (COMPLETE & AUTO-HIDE / AUTO-REMOVE) ====================
+    function renderPublicTasks() {
+        const user = getCurrentUser();
+        if (!user) return;
+        const completed = user.completedTasks || [];
+
+        // Show only Approved tasks that are NOT completed by this user and NOT full
+        const available = tasksCache.filter(t =>
+            t.status === 'Approved' &&
+            t.completedCount < t.qty &&
+            !completed.includes(String(t.id))
+        );
+
+        document.getElementById('available-tasks-count').textContent = `${available.length} Tasks`;
+        const container = document.getElementById('public-tasks-list');
+
+        if (!available.length) {
+            container.innerHTML = `
+                <div class="bg-white rounded-2xl p-6 text-center border border-slate-100">
+                    <i class="fa-solid fa-mug-hot text-3xl text-slate-300 mb-2"></i>
+                    <p class="text-xs font-bold text-slate-600">Abhi koi naya task available nahi hai</p>
+                    <p class="text-[10px] text-slate-400 mt-1">Thori der baad check karein ya apna task add karein!</p>
+                </div>`;
+            return;
+        }
+
+        container.innerHTML = available.map(t => {
+            const badge = getPlatformBadge(t.platform);
+            const left = t.qty - t.completedCount;
+            const isOpened = openedTaskIds.has(t.id);
+            return `
+            <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-100 space-y-3">
+                <div class="flex items-start justify-between gap-2">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-xl ${badge.color} flex items-center justify-center shadow-sm shrink-0">
+                            <i class="${badge.icon} text-lg"></i>
+                        </div>
+                        <div>
+                            <h4 class="text-sm font-extrabold text-slate-900 leading-tight">${t.platform} — ${t.action}</h4>
+                            <p class="text-[10px] text-slate-500 mt-0.5">Remaining: <strong>${left}/${t.qty}</strong></p>
+                        </div>
+                    </div>
+                    <span class="px-2.5 py-1 rounded-xl bg-emerald-50 text-emerald-700 font-extrabold text-xs shrink-0">+Rs. ${sysSettings.workerReward}</span>
+                </div>
+                <div class="flex gap-2">
+                    <button onclick="openTaskLink(${t.id}, '${t.link.replace(/'/g, "\\'")}')" class="flex-1 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs flex items-center justify-center gap-1.5 transition">
+                        <i class="fa-solid fa-arrow-up-right-from-square"></i> Open Link
+                    </button>
+                    <button onclick="completeTask(${t.id})" class="flex-1 py-2.5 rounded-xl ${isOpened ? 'bg-teal-600 hover:bg-teal-700 text-white shadow-md' : 'bg-slate-200 text-slate-500'} font-bold text-xs flex items-center justify-center gap-1.5 transition">
+                        <i class="fa-solid fa-check"></i> Mark Done
+                    </button>
+                </div>
+            </div>`;
+        }).join('');
+    }
+
+    function openTaskLink(taskId, link) {
+        openedTaskIds.add(taskId);
+        window.open(link, '_blank');
+        renderPublicTasks();
+    }
+
+    async function completeTask(taskId) {
+        if (!openedTaskIds.has(taskId)) {
+            showToast('Pehle "Open Link" par click kar ke task complete karein!');
+            return;
+        }
+        const user = getCurrentUser();
+        const task = tasksCache.find(t => t.id === taskId);
+        if (!user || !task) return;
+        if ((user.completedTasks || []).includes(String(taskId))) {
+            showToast('Aap yeh task pehle hi complete kar chuke hain!');
+            return;
+        }
+        if (task.completedCount >= task.qty) {
+            showToast('Yeh task complete ho chuka hai!');
+            renderPublicTasks();
+            return;
+        }
+
+        showLoading('Verifying...');
+        try {
+            // 1. Update User Balance & Hide Task for this User
+            if (!user.completedTasks) user.completedTasks = [];
+            user.completedTasks.push(String(taskId));
+            user.balanceRs = Number(((user.balanceRs || 0) + Number(sysSettings.workerReward)).toFixed(2));
+            await updateUser(user);
+
+            // 2. Referral Bonus to Referrer (regular activity bonus)
+            if (user.referredBy && sysSettings.refBonus > 0) {
+                const referrer = usersCache.find(u => u.refCode === user.referredBy);
+                if (referrer) {
+                    referrer.balanceRs = Number(((referrer.balanceRs || 0) + Number(sysSettings.refBonus)).toFixed(2));
+                    updateUser(referrer).catch(() => {});
+                }
+            }
+
+            // 3. Increment Task Completion & Auto-Remove if Full
+            task.completedCount = (task.completedCount || 0) + 1;
+            if (task.completedCount >= task.qty) {
+                task.status = 'Completed';
+            }
+            await setDoc(doc(db, 'uoo_earn_tasks', String(task.id)), task);
+
+            openedTaskIds.delete(taskId);
+            hideLoading();
+            showToast(`Task Done! +Rs. ${sysSettings.workerReward} added to your balance!`);
+            renderUserData();
+            renderPublicTasks();
+        } catch (err) {
+            hideLoading();
+            showToast('Error completing task. Try again.');
+        }
+    }
+
+    // ==================== MY CAMPAIGNS ====================
+    function renderMyCampaigns() {
+        const user = getCurrentUser();
+        if (!user) return;
+        const myTasks = tasksCache.filter(t => t.ownerEmail === user.email).sort((a, b) => b.id - a.id);
+        const container = document.getElementById('my-campaigns-list');
+
+        if (!myTasks.length) {
+            container.innerHTML = '<p class="text-xs text-slate-400 text-center py-6 bg-white rounded-2xl border border-slate-100">Abhi aap ne koi task add nahi kiya.</p>';
+            return;
+        }
+
+        container.innerHTML = myTasks.map(t => {
+            const statusClass =
+                t.status === 'Approved' ? 'bg-emerald-100 text-emerald-700' :
+                t.status === 'Completed' ? 'bg-blue-100 text-blue-700' :
+                t.status === 'Rejected' ? 'bg-rose-100 text-rose-700' :
+                'bg-amber-100 text-amber-700';
+
+            const pct = Math.min(100, Math.round((t.completedCount / t.qty) * 100));
+            return `
+            <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-100 space-y-2">
+                <div class="flex justify-between items-start">
+                    <div>
+                        <p class="text-xs font-extrabold text-slate-900">${t.platform} — ${t.action}</p>
+                        <p class="text-[10px] text-slate-500">Total Paid: <strong>Rs. ${t.totalAmount}</strong> (Rs. ${t.pricePerTask}/sub)</p>
+                    </div>
+                    <span class="px-2 py-0.5 rounded-md text-[10px] font-bold ${statusClass}">${t.status}</span>
+                </div>
+                <div class="w-full bg-slate-100 rounded-full h-2 overflow-hidden">
+                    <div class="bg-teal-500 h-2 rounded-full" style="width: ${pct}%"></div>
+                </div>
+                <div class="flex justify-between text-[10px] font-semibold text-slate-500">
+                    <span>Completed: ${t.completedCount}/${t.qty}</span>
+                    <span>TID: ${t.tid}</span>
+                </div>
+                ${t.status === 'Rejected' ? `<p class="text-[10px] text-rose-600 font-bold bg-rose-50 p-2 rounded-lg"><i class="fa-solid fa-triangle-exclamation mr-1"></i>Admin ne reject kar diya hai. Yeh 24 hours baad auto-delete ho jayega.</p>` : ''}
+            </div>`;
+        }).join('');
+    }
+
+    // ==================== WITHDRAWAL ====================
+    function openWithdrawModal() { document.getElementById('withdraw-modal').classList.remove('hidden'); }
+    function closeWithdrawModal() { document.getElementById('withdraw-modal').classList.add('hidden'); }
+
+    async function submitWithdrawal(e) {
+        e.preventDefault();
+        const user = getCurrentUser();
+        const amount = parseFloat(document.getElementById('w-amount').value);
+        if (amount < sysSettings.minWithdraw) {
+            showToast(`Minimum withdrawal Rs. ${sysSettings.minWithdraw} hai!`);
+            return;
+        }
+        if ((user.balanceRs || 0) < amount) {
+            showToast('Insufficient Rs. balance!');
+            return;
+        }
+        const method = document.querySelector('input[name="w-method"]:checked').value;
+        const accName = document.getElementById('w-acc-name').value.trim();
+        const accNum = document.getElementById('w-acc-num').value.trim();
+
+        showLoading('Submitting Request...');
+        try {
+            user.balanceRs = Number(((user.balanceRs || 0) - amount).toFixed(2));
+            await updateUser(user);
+            const id = Date.now();
+            await setDoc(doc(db, 'uoo_earn_withdrawals', String(id)), {
+                id, userEmail: user.email, userName: user.name,
+                method, accName, accNum, amount, status: 'Pending Review'
+            });
+            hideLoading();
+            closeWithdrawModal();
+            showToast('Withdrawal sent to Admin!');
+            renderUserData();
+        } catch (err) {
+            hideLoading();
+            showToast('Failed to submit request.');
+        }
+    }
+
+    // ==================== REVIEWS MARQUEE ====================
+    function renderReviews() {
+        const reviews = [
+            "Ali R.: Rs. 500 EasyPaisa withdraw received! ⭐⭐⭐⭐⭐",
+            "Sana K.: Mere TikTok par 100 real followers aa gaye! ❤️",
+            "Hamza M.: Daily tasks complete kar ke acha profit ho raha hai.",
+            "Zainab T.: Referral bonus bhi regular milta hai! 🚀",
+            "Bilal S.: Best task earning platform in Pakistan."
+        ];
+        document.getElementById('reviews-marquee').innerHTML = [...reviews, ...reviews]
+            .map(r => `<span class="inline-flex items-center px-4 text-xs font-medium text-slate-600 whitespace-nowrap"><i class="fa-solid fa-star text-amber-400 mr-1.5 text-[10px]"></i>${r}</span>`).join('');
+    }
+
+    // ==================== ADMIN PANEL ====================
+    function openAdminPassModal() {
+        document.getElementById('admin-pass-input').value = '';
+        document.getElementById('admin-pass-modal').classList.remove('hidden');
+    }
+    function closeAdminPassModal() { document.getElementById('admin-pass-modal').classList.add('hidden'); }
+
+    function verifyAdminPass() {
+        if (document.getElementById('admin-pass-input').value === ADMIN_PASSCODE) {
+            closeAdminPassModal();
+            document.getElementById('admin-panel').classList.remove('hidden');
+            loadAdminSettingsInputs();
+            renderAdminTasks();
+            renderAdminWithdrawals();
+            renderAdminUsers();
+            updateAdminProfitStats();
+        } else {
+            showToast('Wrong passcode!');
+        }
+    }
+    function closeAdminPanel() {
+        document.getElementById('admin-panel').classList.add('hidden');
+        routeUserScreen();
+    }
+
+    function loadAdminSettingsInputs() {
+        document.getElementById('set-min-price').value = sysSettings.minPricePerTask;
+        document.getElementById('set-min-total').value = sysSettings.minTotalOrder;
+        document.getElementById('set-worker-reward').value = sysSettings.workerReward;
+        document.getElementById('set-ref-bonus').value = sysSettings.refBonus;
+        document.getElementById('set-min-wd').value = sysSettings.minWithdraw;
+        document.getElementById('set-pay-name').value = sysSettings.payName;
+        document.getElementById('set-pay-num').value = sysSettings.payNumber;
+    }
+
+    async function saveAdminSettings() {
+        sysSettings = {
+            minPricePerTask: parseFloat(document.getElementById('set-min-price').value) || 3,
+            minTotalOrder: parseFloat(document.getElementById('set-min-total').value) || 100,
+            workerReward: parseFloat(document.getElementById('set-worker-reward').value) || 1,
+            refBonus: parseFloat(document.getElementById('set-ref-bonus').value) || 0.5,
+            minWithdraw: parseFloat(document.getElementById('set-min-wd').value) || 500,
+            payName: document.getElementById('set-pay-name').value.trim() || 'Ishrat Bibi',
+            payNumber: document.getElementById('set-pay-num').value.trim() || '03455672710'
+        };
+        await setDoc(doc(db, 'uoo_earn_config', 'settings'), sysSettings);
+        applySettingsToUI();
+        showToast('All Admin Settings Saved!');
+    }
+
+    function updateAdminProfitStats() {
+        let revenue = 0;
+        let maxPayout = 0;
+        tasksCache.filter(t => t.status === 'Approved' || t.status === 'Completed').forEach(t => {
+            revenue += Number(t.totalAmount || 0);
+            maxPayout += Number(t.qty || 0) * (Number(sysSettings.workerReward) + Number(sysSettings.refBonus));
+        });
+        document.getElementById('admin-total-revenue').textContent = `Rs. ${revenue.toFixed(0)}`;
+        document.getElementById('admin-net-profit').textContent = `Rs. ${Math.max(0, revenue - maxPayout).toFixed(0)}`;
+    }
+
+    function renderAdminTasks() {
+        const list = tasksCache.slice().sort((a, b) => b.id - a.id);
+        const container = document.getElementById('admin-tasks-list');
+        if (!list.length) {
+            container.innerHTML = '<p class="text-xs text-slate-400">No tasks submitted yet.</p>';
+            return;
+        }
+        container.innerHTML = list.map(t => `
+            <div class="bg-white p-3 rounded-xl border border-amber-200 space-y-1.5">
+                <div class="flex justify-between">
+                    <span class="text-xs font-bold">${t.platform} (${t.action})</span>
+                    <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-slate-100">${t.status}</span>
+                </div>
+                <p class="text-[10px] text-slate-600">By: <strong>${t.ownerName}</strong> | Qty: <strong>${t.qty}</strong> × Rs. ${t.pricePerTask} = <strong class="text-emerald-700">Rs. ${t.totalAmount}</strong></p>
+                <p class="text-[10px] text-slate-600">TID: <strong class="font-mono">${t.tid}</strong> | Holder: <strong>${t.senderName}</strong></p>
+                <a href="${t.link}" target="_blank" class="text-[10px] text-teal-600 underline block truncate">${t.link}</a>
+                ${t.status === 'Pending' ? `
+                <div class="flex gap-2 pt-1">
+                    <button onclick="processTask(${t.id}, 'Approved')" class="flex-1 py-1.5 rounded-lg bg-emerald-600 text-white text-[10px] font-bold">Approve (Live)</button>
+                    <button onclick="processTask(${t.id}, 'Rejected')" class="flex-1 py-1.5 rounded-lg bg-rose-600 text-white text-[10px] font-bold">Reject (24h Del)</button>
+                </div>` : ''}
+            </div>
+        `).join('');
+    }
+
+    async function processTask(id, status) {
+        const t = tasksCache.find(x => x.id === id);
+        if (!t) return;
+        t.status = status;
+        if (status === 'Rejected') t.rejectedAt = Date.now();
+        await setDoc(doc(db, 'uoo_earn_tasks', String(t.id)), t);
+        showToast(`Task ${status}!`);
+        renderAdminTasks();
+        updateAdminProfitStats();
+    }
+
+    function renderAdminWithdrawals() {
+        const list = withdrawalsCache.slice().sort((a, b) => b.id - a.id);
+        const container = document.getElementById('admin-withdrawals-list');
+        if (!list.length) {
+            container.innerHTML = '<p class="text-xs text-slate-400">No withdrawal requests.</p>';
+            return;
+        }
+        container.innerHTML = list.map(w => `
+            <div class="bg-white p-3 rounded-xl border border-slate-200 space-y-2">
+                <div class="flex justify-between">
+                    <span class="text-xs font-bold">${w.userName} • Rs. ${Number(w.amount).toFixed(0)}</span>
+                    <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-slate-100">${w.status}</span>
+                </div>
+                <p class="text-[10px] text-slate-600">${w.method} | Holder: ${w.accName} | No: ${w.accNum}</p>
+                ${w.status === 'Pending Review' ? `
+                <div class="flex gap-2">
+                    <button onclick="processWithdrawal(${w.id}, 'Approved')" class="flex-1 py-1.5 rounded-lg bg-emerald-600 text-white text-[10px] font-bold">Approve</button>
+                    <button onclick="processWithdrawal(${w.id}, 'Rejected')" class="flex-1 py-1.5 rounded-lg bg-rose-600 text-white text-[10px] font-bold">Reject & Refund</button>
+                </div>` : ''}
+            </div>
+        `).join('');
+    }
+
+    async function processWithdrawal(id, status) {
+        const w = withdrawalsCache.find(x => x.id === id);
+        if (!w) return;
+        w.status = status;
+        await setDoc(doc(db, 'uoo_earn_withdrawals', String(w.id)), w);
+        if (status === 'Rejected') {
+            const u = usersCache.find(x => x.email === w.userEmail);
+            if (u) {
+                u.balanceRs = Number(((u.balanceRs || 0) + Number(w.amount)).toFixed(2));
+                await updateUser(u);
+            }
+        }
+        showToast(`Withdrawal ${status}!`);
+        renderAdminWithdrawals();
+    }
+
+    function renderAdminUsers() {
+        const q = document.getElementById('admin-user-search').value.trim().toLowerCase();
+        const users = usersCache.filter(u => u.name.toLowerCase().includes(q) || u.email.toLowerCase().includes(q));
+        const container = document.getElementById('admin-users-list');
+        if (!users.length) {
+            container.innerHTML = '<p class="text-xs text-slate-400">No users found.</p>';
+            return;
+        }
+        container.innerHTML = users.map(u => `
+            <div class="bg-white p-2.5 rounded-xl border border-slate-200 flex items-center justify-between gap-2">
+                <div class="truncate">
+                    <p class="text-xs font-bold text-slate-800">${u.name}</p>
+                    <p class="text-[10px] text-slate-500">${u.email}</p>
+                </div>
+                <div class="flex items-center gap-1">
+                    <input type="number" step="0.5" value="${u.balanceRs || 0}" id="edit-bal-${u.refCode}" class="w-20 px-2 py-1 text-xs border rounded-lg font-bold">
+                    <button onclick="adminUpdateUserBalance('${u.email}', '${u.refCode}')" class="px-2 py-1 bg-teal-600 text-white text-[10px] font-bold rounded-lg">Save</button>
+                </div>
+            </div>
+        `).join('');
+    }
+
+    async function adminUpdateUserBalance(email, refCode) {
+        const val = parseFloat(document.getElementById('edit-bal-' + refCode).value);
+        if (isNaN(val)) return;
+        const u = usersCache.find(x => x.email === email);
+        if (u) {
+            u.balanceRs = Number(val.toFixed(2));
+            await updateUser(u);
+            showToast(`Updated ${u.name}'s balance to Rs. ${val}!`);
+        }
+    }
+
+    // Expose globals
+    Object.assign(window, {
+        switchAuthTab, handleSignup, handleLogin, handleLogout,
+        navigateTo, onPlatformChange, onActionChange, calcTaskTotal, submitNewTask,
+        openTaskLink, completeTask, copyPayNumber, copyReferralLink,
+        openWithdrawModal, closeWithdrawModal, submitWithdrawal,
+        openAdminPassModal, closeAdminPassModal, verifyAdminPass, closeAdminPanel,
+        saveAdminSettings, processTask, processWithdrawal, renderAdminUsers, adminUpdateUserBalance
+    });
+
+    window.addEventListener('load', () => {
+        onPlatformChange();
+        calcTaskTotal();
+        applySettingsToUI();
+        startRealtimeSync();
+        routeUserScreen();
+    });
+</script>
+</body>
+</html>
