@@ -4,6 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>UOO EARN | Task Earning & Promotion Platform</title>
+    <!-- SVG Favicon (UOO Earn Logo) -->
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0%25' y1='100%25' x2='100%25' y2='0%25'%3E%3Cstop offset='0%25' stop-color='%2314b8a6'/%3E%3Cstop offset='100%25' stop-color='%2334d399'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Cpath d='M16 20V34C16 42.836 23.164 50 32 50C40.836 50 48 42.836 48 34V20' fill='none' stroke='white' stroke-width='6' stroke-linecap='round'/%3E%3Ccircle cx='25' cy='25' r='4.5' fill='white'/%3E%3Ccircle cx='39' cy='25' r='4.5' fill='white'/%3E%3Cpath d='M32 34L37 39L32 44L27 39L32 34Z' fill='%23fde047'/%3E%3C/svg%3E">
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Google Fonts: Inter -->
@@ -156,8 +158,8 @@
                 </div>
                 <span class="font-extrabold text-lg tracking-tight text-slate-900">UOO <span class="text-teal-600">EARN</span></span>
             </div>
-            <div class="flex items-center gap-2 bg-slate-100 px-3 py-1.5 rounded-full">
-                <div class="w-6 h-6 rounded-full bg-teal-600 text-white text-xs font-bold flex items-center justify-center" id="header-avatar">U</div>
+            <div class="flex items-center gap-2 bg-slate-100 px-2.5 py-1 rounded-full cursor-pointer" onclick="navigateTo('profile')">
+                <img id="header-avatar-img" src="https://api.dicebear.com/9.x/fun-emoji/svg?seed=User" alt="Avatar" class="w-7 h-7 rounded-full bg-white border border-slate-200 object-cover">
                 <span class="text-xs font-bold text-slate-800 max-w-[100px] truncate" id="header-username">User</span>
             </div>
         </header>
@@ -200,8 +202,8 @@
             <!-- Quick Stats Grid -->
             <div class="grid grid-cols-3 gap-2.5">
                 <div class="bg-white rounded-2xl p-3 border border-slate-100 shadow-sm text-center">
-                    <p class="text-[10px] font-bold text-slate-400 uppercase">Per Task</p>
-                    <p class="text-sm font-extrabold text-teal-600 mt-0.5" id="stat-worker-reward">Rs. 1</p>
+                    <p class="text-[10px] font-bold text-slate-400 uppercase">Your Share</p>
+                    <p class="text-sm font-extrabold text-teal-600 mt-0.5">50% / Task</p>
                 </div>
                 <div class="bg-white rounded-2xl p-3 border border-slate-100 shadow-sm text-center">
                     <p class="text-[10px] font-bold text-slate-400 uppercase">Ref Bonus</p>
@@ -213,7 +215,7 @@
                 </div>
             </div>
 
-            <!-- Available Tasks List -->
+            <!-- Available Tasks List (Sorted Highest Paying First) -->
             <div class="space-y-3">
                 <div class="flex items-center justify-between">
                     <h3 class="text-sm font-extrabold text-slate-800 flex items-center gap-1.5">
@@ -221,6 +223,7 @@
                     </h3>
                     <span class="text-[10px] font-bold bg-teal-50 text-teal-700 px-2.5 py-1 rounded-full" id="available-tasks-count">0 Tasks</span>
                 </div>
+                <p class="text-[10px] text-slate-500 -mt-1.5"><i class="fa-solid fa-arrow-down-wide-short text-teal-600 mr-1"></i>Highest-paying tasks shown first</p>
                 <div id="public-tasks-list" class="space-y-3">
                     <!-- Populated by JS -->
                 </div>
@@ -257,7 +260,7 @@
             <div class="flex items-center justify-between">
                 <div>
                     <h2 class="text-lg font-extrabold text-slate-900">Add New Task</h2>
-                    <p class="text-[11px] text-slate-500">Apni TikTok, Instagram, YT ya Facebook post promote karein</p>
+                    <p class="text-[11px] text-slate-500">Min Rs. 1/sub allowed • 50% User ko / 50% Admin ko</p>
                 </div>
             </div>
 
@@ -303,22 +306,28 @@
                 <!-- Price Per Subscriber & Quantity -->
                 <div class="grid grid-cols-2 gap-3">
                     <div>
-                        <label class="block text-xs font-bold text-slate-700 mb-1">Price / Sub (Min Rs. <span id="lbl-min-price">3</span>)</label>
-                        <input type="number" id="task-price" oninput="calcTaskTotal()" min="3" step="0.5" value="3" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-extrabold text-teal-700 focus:ring-2 focus:ring-teal-500 outline-none">
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Price / Sub (Min Rs. <span id="lbl-min-price">1</span>)</label>
+                        <input type="number" id="task-price" oninput="calcTaskTotal()" min="1" step="0.5" value="2" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-extrabold text-teal-700 focus:ring-2 focus:ring-teal-500 outline-none">
                     </div>
                     <div>
                         <label class="block text-xs font-bold text-slate-700 mb-1">Total Subscribers</label>
-                        <input type="number" id="task-qty" oninput="calcTaskTotal()" min="1" value="34" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-extrabold text-slate-800 focus:ring-2 focus:ring-teal-500 outline-none">
+                        <input type="number" id="task-qty" oninput="calcTaskTotal()" min="1" value="50" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-extrabold text-slate-800 focus:ring-2 focus:ring-teal-500 outline-none">
                     </div>
                 </div>
 
-                <!-- Live Total Calculation Box -->
-                <div class="p-3.5 rounded-xl bg-slate-900 text-white flex items-center justify-between">
-                    <div>
-                        <p class="text-[10px] text-slate-300 uppercase font-bold">Total Payment Required</p>
-                        <p class="text-[10px] text-amber-300" id="task-min-warning">Min Total Order: Rs. 100</p>
+                <!-- Live Total & 50/50 Split Calculation Box -->
+                <div class="p-3.5 rounded-xl bg-slate-900 text-white space-y-2">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-[10px] text-slate-300 uppercase font-bold">Total Payment Required</p>
+                            <p class="text-[10px] text-amber-300" id="task-min-warning">Min Total Order: Rs. 100</p>
+                        </div>
+                        <p class="text-xl font-extrabold text-emerald-400" id="task-total-display">Rs. 100</p>
                     </div>
-                    <p class="text-xl font-extrabold text-emerald-400" id="task-total-display">Rs. 102</p>
+                    <div class="flex justify-between text-[10px] pt-2 border-t border-slate-700 text-slate-300">
+                        <span>User Earns (50%): <strong class="text-teal-300" id="split-user-display">Rs. 1.00</strong>/task</span>
+                        <span>Admin Share (50%): <strong class="text-amber-300" id="split-admin-display">Rs. 1.00</strong>/task</span>
+                    </div>
                 </div>
 
                 <!-- Payment Details Box -->
@@ -350,7 +359,7 @@
             </form>
         </section>
 
-        <!-- ==================== PAGE: MY CAMPAIGNS (PENDING / APPROVED / REJECTED) ==================== -->
+        <!-- ==================== PAGE: MY CAMPAIGNS ==================== -->
         <section id="page-mycampaigns" class="px-4 py-4 space-y-4 hidden fade-in">
             <div>
                 <h2 class="text-lg font-extrabold text-slate-900">My Campaigns</h2>
@@ -381,27 +390,52 @@
             </div>
         </section>
 
-        <!-- ==================== PAGE: PROFILE ==================== -->
+        <!-- ==================== PAGE: PROFILE (EXPANDED) ==================== -->
         <section id="page-profile" class="px-4 py-4 space-y-4 hidden fade-in">
             <h2 class="text-lg font-extrabold text-slate-900">My Profile</h2>
             <div class="bg-white rounded-2xl p-5 border border-slate-100 shadow-sm flex flex-col items-center text-center">
-                <div class="w-16 h-16 rounded-full bg-teal-600 text-white text-2xl font-extrabold flex items-center justify-center mb-3" id="profile-avatar">U</div>
-                <h3 class="text-lg font-bold text-slate-900" id="profile-name">User Name</h3>
+                <div class="relative mb-3">
+                    <img id="profile-avatar-img" src="https://api.dicebear.com/9.x/fun-emoji/svg?seed=User" alt="Profile Cartoon DP" class="w-20 h-20 rounded-full bg-slate-100 border-4 border-teal-500 shadow-md object-cover">
+                    <button onclick="changeRandomAvatar()" title="Change Cartoon DP" class="absolute -bottom-1 -right-1 w-7 h-7 rounded-full bg-slate-900 text-white text-[10px] flex items-center justify-center shadow hover:bg-teal-600 transition">
+                        <i class="fa-solid fa-shuffle"></i>
+                    </button>
+                </div>
+                <h3 class="text-lg font-extrabold text-slate-900" id="profile-name">User Name</h3>
                 <p class="text-xs text-slate-500" id="profile-email">user@email.com</p>
+
+                <!-- Account Status Badge -->
+                <span class="mt-2 px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-extrabold uppercase tracking-wider">
+                    <i class="fa-solid fa-circle-check mr-1"></i> Account Status: Active
+                </span>
+
+                <!-- Expanded Stats Grid -->
+                <div class="grid grid-cols-2 gap-2.5 w-full mt-5">
+                    <div class="bg-teal-50 border border-teal-100 p-3 rounded-xl text-left">
+                        <p class="text-[10px] font-bold text-teal-700 uppercase"><i class="fa-solid fa-coins mr-1"></i>Total Earned</p>
+                        <p class="text-base font-extrabold text-slate-900 mt-0.5" id="profile-total-earned">Rs. 0.00</p>
+                    </div>
+                    <div class="bg-amber-50 border border-amber-100 p-3 rounded-xl text-left">
+                        <p class="text-[10px] font-bold text-amber-700 uppercase"><i class="fa-solid fa-check-double mr-1"></i>Tasks Completed</p>
+                        <p class="text-base font-extrabold text-slate-900 mt-0.5" id="profile-tasks-done">0</p>
+                    </div>
+                    <div class="bg-indigo-50 border border-indigo-100 p-3 rounded-xl text-left">
+                        <p class="text-[10px] font-bold text-indigo-700 uppercase"><i class="fa-solid fa-users mr-1"></i>Referrals</p>
+                        <p class="text-base font-extrabold text-slate-900 mt-0.5" id="profile-refs">0</p>
+                    </div>
+                    <div class="bg-slate-50 border border-slate-200 p-3 rounded-xl text-left">
+                        <p class="text-[10px] font-bold text-slate-500 uppercase"><i class="fa-solid fa-shield-halved mr-1"></i>Status</p>
+                        <p class="text-base font-extrabold text-emerald-600 mt-0.5" id="profile-status">Good</p>
+                    </div>
+                </div>
+
+                <!-- Details List -->
                 <div class="mt-4 w-full space-y-2 text-left text-xs">
                     <div class="flex justify-between p-3 bg-slate-50 rounded-xl">
                         <span class="text-slate-500">Referral Code</span>
-                        <span class="font-bold text-slate-800" id="profile-refcode">UOO0000</span>
-                    </div>
-                    <div class="flex justify-between p-3 bg-slate-50 rounded-xl">
-                        <span class="text-slate-500">Tasks Completed</span>
-                        <span class="font-bold text-teal-600" id="profile-tasks-done">0</span>
-                    </div>
-                    <div class="flex justify-between p-3 bg-slate-50 rounded-xl">
-                        <span class="text-slate-500">Total Referrals</span>
-                        <span class="font-bold text-indigo-600" id="profile-refs">0</span>
+                        <span class="font-bold text-slate-800 font-mono" id="profile-refcode">UOO0000</span>
                     </div>
                 </div>
+
                 <button onclick="handleLogout()" class="mt-5 w-full py-2.5 rounded-xl bg-rose-50 text-rose-600 font-bold text-xs hover:bg-rose-100 transition">
                     <i class="fa-solid fa-right-from-bracket mr-1"></i> Logout Account
                 </button>
@@ -431,6 +465,22 @@
                 <span class="text-[10px] font-bold">Profile</span>
             </button>
         </nav>
+    </div>
+
+    <!-- ==================== MODAL: RANDOM ACCOUNT BAN WARNING ==================== -->
+    <div id="ban-warning-modal" class="fixed inset-0 bg-slate-900/70 backdrop-blur-sm z-[110] hidden flex items-center justify-center p-4">
+        <div class="bg-white w-full max-w-xs rounded-3xl p-5 shadow-2xl fade-in text-center border-2 border-rose-500">
+            <div class="w-14 h-14 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center mx-auto mb-3 animate-bounce">
+                <i class="fa-solid fa-triangle-exclamation text-2xl"></i>
+            </div>
+            <h3 class="text-base font-extrabold text-rose-600">Important Warning!</h3>
+            <p class="text-xs text-slate-700 mt-2 leading-relaxed font-medium">
+                Agar aap task sahi tarah complete kiye baghair (fake / unfollow / unlike) <strong>Mark Done</strong> karenge, to system aapka account permanently <strong class="text-rose-600">BAN</strong> kar dega aur balance zabt kar liya jayega.
+            </p>
+            <button onclick="closeBanWarningModal()" class="mt-4 w-full py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-xs shadow-lg transition">
+                I Understand, I Will Follow Rules
+            </button>
+        </div>
     </div>
 
     <!-- ==================== MODAL: WITHDRAWAL ==================== -->
@@ -493,7 +543,7 @@
             <div class="bg-slate-900 text-white p-4 flex items-center justify-between sticky top-0 z-10">
                 <div>
                     <h2 class="font-extrabold text-base flex items-center gap-2"><i class="fa-solid fa-shield-halved text-teal-400"></i> Admin Master Panel</h2>
-                    <p class="text-[10px] text-slate-400">Profit Control, Tasks, Settings & Withdrawals</p>
+                    <p class="text-[10px] text-slate-400">50/50 Profit Split • Tasks • Settings • Withdrawals</p>
                 </div>
                 <button onclick="closeAdminPanel()" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-bold">Close</button>
             </div>
@@ -501,20 +551,20 @@
             <div class="p-4 space-y-5">
                 <!-- Profit Overview Card -->
                 <div class="bg-gradient-to-r from-emerald-600 to-teal-700 text-white rounded-2xl p-4 shadow-md">
-                    <p class="text-[10px] uppercase font-bold text-emerald-100">Guaranteed Admin Profit Summary</p>
+                    <p class="text-[10px] uppercase font-bold text-emerald-100">Guaranteed 50% Admin Profit Summary</p>
                     <div class="grid grid-cols-2 gap-3 mt-2">
                         <div class="bg-white/15 rounded-xl p-2.5">
-                            <p class="text-[10px] text-emerald-100">Est. Total Revenue</p>
+                            <p class="text-[10px] text-emerald-100">Total Revenue</p>
                             <p class="text-lg font-extrabold" id="admin-total-revenue">Rs. 0</p>
                         </div>
                         <div class="bg-white/15 rounded-xl p-2.5">
-                            <p class="text-[10px] text-emerald-100">Net Admin Profit</p>
+                            <p class="text-[10px] text-emerald-100">Admin Share (50%)</p>
                             <p class="text-lg font-extrabold text-amber-300" id="admin-net-profit">Rs. 0</p>
                         </div>
                     </div>
                 </div>
 
-                <!-- 1. System Settings (All Controls) -->
+                <!-- 1. System Settings -->
                 <div class="bg-slate-50 p-4 rounded-2xl border border-slate-200 space-y-3">
                     <h3 class="text-xs font-extrabold text-slate-800 uppercase"><i class="fa-solid fa-sliders mr-1 text-teal-600"></i> System Profit & Rules Settings</h3>
                     <div class="grid grid-cols-2 gap-2.5 text-xs">
@@ -527,10 +577,6 @@
                             <input type="number" id="set-min-total" class="w-full px-2.5 py-1.5 border rounded-lg font-bold">
                         </div>
                         <div>
-                            <label class="font-bold text-slate-600 text-[10px]">Worker Reward (Rs.)</label>
-                            <input type="number" step="0.5" id="set-worker-reward" class="w-full px-2.5 py-1.5 border rounded-lg font-bold text-teal-700">
-                        </div>
-                        <div>
                             <label class="font-bold text-slate-600 text-[10px]">Referral Bonus (Rs.)</label>
                             <input type="number" step="0.1" id="set-ref-bonus" class="w-full px-2.5 py-1.5 border rounded-lg font-bold text-indigo-700">
                         </div>
@@ -538,7 +584,7 @@
                             <label class="font-bold text-slate-600 text-[10px]">Min Withdraw (Rs.)</label>
                             <input type="number" id="set-min-wd" class="w-full px-2.5 py-1.5 border rounded-lg font-bold">
                         </div>
-                        <div>
+                        <div class="col-span-2">
                             <label class="font-bold text-slate-600 text-[10px]">Payment Account Name</label>
                             <input type="text" id="set-pay-name" class="w-full px-2.5 py-1.5 border rounded-lg font-bold">
                         </div>
@@ -614,9 +660,8 @@
     const SITE_REF_BASE_URL = 'https://jobjanoopk-ux.github.io/Uoo-Earn/';
 
     let sysSettings = {
-        minPricePerTask: 3,
+        minPricePerTask: 1, // Minimum Rs. 1 task support
         minTotalOrder: 100,
-        workerReward: 1,
         refBonus: 0.5,
         minWithdraw: 500,
         payNumber: '03455672710',
@@ -636,7 +681,15 @@
     let withdrawalsCache = [];
     let openedTaskIds = new Set();
 
+    // Random Ban Warning Modal tracker (every 3 to 5 completed tasks)
+    let tasksSinceWarning = 0;
+    let nextWarningTarget = Math.floor(Math.random() * 3) + 3; // 3, 4, or 5
+
     // ==================== HELPERS ====================
+    function getCartoonAvatar(seed) {
+        return `https://api.dicebear.com/9.x/fun-emoji/svg?seed=${encodeURIComponent(seed || 'UOO')}`;
+    }
+
     function showLoading(label = 'Loading...') {
         document.getElementById('loading-text').textContent = label;
         document.getElementById('loading-overlay').classList.remove('hidden');
@@ -670,6 +723,13 @@
         return { icon: 'fa-solid fa-globe', color: 'bg-teal-600 text-white' };
     }
 
+    function showBanWarningModal() {
+        document.getElementById('ban-warning-modal').classList.remove('hidden');
+    }
+    function closeBanWarningModal() {
+        document.getElementById('ban-warning-modal').classList.add('hidden');
+    }
+
     // ==================== REAL-TIME SYNC ====================
     function startRealtimeSync() {
         onSnapshot(doc(db, 'uoo_earn_config', 'settings'), (snap) => {
@@ -691,7 +751,6 @@
             const now = Date.now();
             snap.forEach((d) => {
                 const t = d.data();
-                // Auto-delete rejected tasks after 24 hours (86400000 ms)
                 if (t.status === 'Rejected' && t.rejectedAt && (now - t.rejectedAt > 86400000)) {
                     deleteDoc(doc(db, 'uoo_earn_tasks', String(t.id))).catch(() => {});
                 } else {
@@ -717,7 +776,6 @@
     }
 
     function applySettingsToUI() {
-        document.getElementById('stat-worker-reward').textContent = `Rs. ${sysSettings.workerReward}`;
         document.getElementById('stat-ref-bonus').textContent = `Rs. ${sysSettings.refBonus}`;
         document.getElementById('stat-min-wd').textContent = `Rs. ${sysSettings.minWithdraw}`;
         document.getElementById('wallet-min-wd').textContent = `Rs. ${sysSettings.minWithdraw}`;
@@ -741,6 +799,15 @@
         if (idx !== -1) usersCache[idx] = updatedUser;
         else usersCache.push(updatedUser);
         await setDoc(doc(db, 'uoo_earn_users', updatedUser.email), updatedUser);
+    }
+
+    async function changeRandomAvatar() {
+        const user = getCurrentUser();
+        if (!user) return;
+        user.avatarSeed = user.name + '-' + Math.floor(Math.random() * 10000);
+        await updateUser(user);
+        renderUserData();
+        showToast('New cartoon avatar applied!');
     }
 
     // ==================== AUTH ====================
@@ -791,6 +858,8 @@
             const newUser = {
                 name, email, password,
                 balanceRs: 0,
+                totalEarned: 0,
+                avatarSeed: name + '-' + Math.floor(Math.random() * 9999),
                 refCode: 'UOO' + Math.floor(1000 + Math.random() * 9000),
                 referredBy: refInput || null,
                 referrals: 0,
@@ -888,14 +957,17 @@
         const user = getCurrentUser();
         if (!user) return;
         const bal = Number(user.balanceRs || 0).toFixed(2);
+        const totalEarned = Number(user.totalEarned ?? user.balanceRs ?? 0).toFixed(2);
         const doneCount = (user.completedTasks || []).length;
+        const avatarUrl = getCartoonAvatar(user.avatarSeed || user.refCode || user.name);
 
         document.getElementById('header-username').textContent = user.name;
-        document.getElementById('header-avatar').textContent = user.name.charAt(0).toUpperCase();
+        document.getElementById('header-avatar-img').src = avatarUrl;
         document.getElementById('profile-name').textContent = user.name;
         document.getElementById('profile-email').textContent = user.email;
-        document.getElementById('profile-avatar').textContent = user.name.charAt(0).toUpperCase();
+        document.getElementById('profile-avatar-img').src = avatarUrl;
         document.getElementById('profile-refcode').textContent = user.refCode;
+        document.getElementById('profile-total-earned').textContent = `Rs. ${totalEarned}`;
         document.getElementById('profile-tasks-done').textContent = doneCount;
         document.getElementById('profile-refs').textContent = user.referrals || 0;
 
@@ -924,7 +996,7 @@
         }
     }
 
-    // ==================== ADD TASK FORM LOGIC ====================
+    // ==================== ADD TASK FORM LOGIC (MIN RS. 1 & 50/50 SPLIT) ====================
     function onPlatformChange() {
         const plat = document.getElementById('task-platform').value;
         document.getElementById('custom-platform-div').classList.toggle('hidden', plat !== 'Other');
@@ -943,7 +1015,11 @@
         const price = parseFloat(document.getElementById('task-price').value) || 0;
         const qty = parseInt(document.getElementById('task-qty').value) || 0;
         const total = price * qty;
+        const halfSplit = price / 2;
+
         document.getElementById('task-total-display').textContent = `Rs. ${total.toFixed(0)}`;
+        document.getElementById('split-user-display').textContent = `Rs. ${halfSplit.toFixed(2)}`;
+        document.getElementById('split-admin-display').textContent = `Rs. ${halfSplit.toFixed(2)}`;
 
         const warn = document.getElementById('task-min-warning');
         if (price < sysSettings.minPricePerTask) {
@@ -994,6 +1070,8 @@
                 action,
                 link,
                 pricePerTask,
+                userReward: Number((pricePerTask / 2).toFixed(2)), // 50% User
+                adminShare: Number((pricePerTask / 2).toFixed(2)), // 50% Admin
                 qty,
                 completedCount: 0,
                 totalAmount,
@@ -1016,18 +1094,23 @@
         }
     }
 
-    // ==================== PUBLIC TASKS (COMPLETE & AUTO-HIDE / AUTO-REMOVE) ====================
+    // ==================== PUBLIC TASKS (SORTED HIGHEST REWARD FIRST) ====================
     function renderPublicTasks() {
         const user = getCurrentUser();
         if (!user) return;
         const completed = user.completedTasks || [];
 
-        // Show only Approved tasks that are NOT completed by this user and NOT full
-        const available = tasksCache.filter(t =>
-            t.status === 'Approved' &&
-            t.completedCount < t.qty &&
-            !completed.includes(String(t.id))
-        );
+        const available = tasksCache
+            .filter(t =>
+                t.status === 'Approved' &&
+                t.completedCount < t.qty &&
+                !completed.includes(String(t.id))
+            )
+            .sort((a, b) => {
+                const rewardA = Number(a.userReward ?? (a.pricePerTask / 2));
+                const rewardB = Number(b.userReward ?? (b.pricePerTask / 2));
+                return rewardB - rewardA; // Highest-paying first
+            });
 
         document.getElementById('available-tasks-count').textContent = `${available.length} Tasks`;
         const container = document.getElementById('public-tasks-list');
@@ -1046,6 +1129,7 @@
             const badge = getPlatformBadge(t.platform);
             const left = t.qty - t.completedCount;
             const isOpened = openedTaskIds.has(t.id);
+            const reward = Number(t.userReward ?? (t.pricePerTask / 2)).toFixed(2);
             return `
             <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-100 space-y-3">
                 <div class="flex items-start justify-between gap-2">
@@ -1058,7 +1142,7 @@
                             <p class="text-[10px] text-slate-500 mt-0.5">Remaining: <strong>${left}/${t.qty}</strong></p>
                         </div>
                     </div>
-                    <span class="px-2.5 py-1 rounded-xl bg-emerald-50 text-emerald-700 font-extrabold text-xs shrink-0">+Rs. ${sysSettings.workerReward}</span>
+                    <span class="px-2.5 py-1 rounded-xl bg-emerald-50 text-emerald-700 font-extrabold text-xs shrink-0">+Rs. ${reward}</span>
                 </div>
                 <div class="flex gap-2">
                     <button onclick="openTaskLink(${t.id}, '${t.link.replace(/'/g, "\\'")}')" class="flex-1 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs flex items-center justify-center gap-1.5 transition">
@@ -1096,24 +1180,28 @@
             return;
         }
 
+        const reward = Number(task.userReward ?? (task.pricePerTask / 2));
+
         showLoading('Verifying...');
         try {
-            // 1. Update User Balance & Hide Task for this User
+            // 1. Update User Balance (50% split), Total Earned & Hide Task
             if (!user.completedTasks) user.completedTasks = [];
             user.completedTasks.push(String(taskId));
-            user.balanceRs = Number(((user.balanceRs || 0) + Number(sysSettings.workerReward)).toFixed(2));
+            user.balanceRs = Number(((user.balanceRs || 0) + reward).toFixed(2));
+            user.totalEarned = Number(((user.totalEarned || 0) + reward).toFixed(2));
             await updateUser(user);
 
-            // 2. Referral Bonus to Referrer (regular activity bonus)
+            // 2. Referral Bonus to Referrer
             if (user.referredBy && sysSettings.refBonus > 0) {
                 const referrer = usersCache.find(u => u.refCode === user.referredBy);
                 if (referrer) {
                     referrer.balanceRs = Number(((referrer.balanceRs || 0) + Number(sysSettings.refBonus)).toFixed(2));
+                    referrer.totalEarned = Number(((referrer.totalEarned || 0) + Number(sysSettings.refBonus)).toFixed(2));
                     updateUser(referrer).catch(() => {});
                 }
             }
 
-            // 3. Increment Task Completion & Auto-Remove if Full
+            // 3. Increment Task Completion
             task.completedCount = (task.completedCount || 0) + 1;
             if (task.completedCount >= task.qty) {
                 task.status = 'Completed';
@@ -1122,9 +1210,17 @@
 
             openedTaskIds.delete(taskId);
             hideLoading();
-            showToast(`Task Done! +Rs. ${sysSettings.workerReward} added to your balance!`);
+            showToast(`Task Done! +Rs. ${reward.toFixed(2)} added (50% share)!`);
             renderUserData();
             renderPublicTasks();
+
+            // 4. Random Account Ban Warning Modal after every 3 to 5 completed tasks
+            tasksSinceWarning++;
+            if (tasksSinceWarning >= nextWarningTarget) {
+                tasksSinceWarning = 0;
+                nextWarningTarget = Math.floor(Math.random() * 3) + 3; // Next in 3, 4, or 5 tasks
+                showBanWarningModal();
+            }
         } catch (err) {
             hideLoading();
             showToast('Error completing task. Try again.');
@@ -1252,7 +1348,6 @@
     function loadAdminSettingsInputs() {
         document.getElementById('set-min-price').value = sysSettings.minPricePerTask;
         document.getElementById('set-min-total').value = sysSettings.minTotalOrder;
-        document.getElementById('set-worker-reward').value = sysSettings.workerReward;
         document.getElementById('set-ref-bonus').value = sysSettings.refBonus;
         document.getElementById('set-min-wd').value = sysSettings.minWithdraw;
         document.getElementById('set-pay-name').value = sysSettings.payName;
@@ -1261,9 +1356,8 @@
 
     async function saveAdminSettings() {
         sysSettings = {
-            minPricePerTask: parseFloat(document.getElementById('set-min-price').value) || 3,
+            minPricePerTask: parseFloat(document.getElementById('set-min-price').value) || 1,
             minTotalOrder: parseFloat(document.getElementById('set-min-total').value) || 100,
-            workerReward: parseFloat(document.getElementById('set-worker-reward').value) || 1,
             refBonus: parseFloat(document.getElementById('set-ref-bonus').value) || 0.5,
             minWithdraw: parseFloat(document.getElementById('set-min-wd').value) || 500,
             payName: document.getElementById('set-pay-name').value.trim() || 'Ishrat Bibi',
@@ -1276,13 +1370,11 @@
 
     function updateAdminProfitStats() {
         let revenue = 0;
-        let maxPayout = 0;
         tasksCache.filter(t => t.status === 'Approved' || t.status === 'Completed').forEach(t => {
             revenue += Number(t.totalAmount || 0);
-            maxPayout += Number(t.qty || 0) * (Number(sysSettings.workerReward) + Number(sysSettings.refBonus));
         });
         document.getElementById('admin-total-revenue').textContent = `Rs. ${revenue.toFixed(0)}`;
-        document.getElementById('admin-net-profit').textContent = `Rs. ${Math.max(0, revenue - maxPayout).toFixed(0)}`;
+        document.getElementById('admin-net-profit').textContent = `Rs. ${(revenue * 0.5).toFixed(0)}`; // 50% Admin Share
     }
 
     function renderAdminTasks() {
@@ -1299,6 +1391,7 @@
                     <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-slate-100">${t.status}</span>
                 </div>
                 <p class="text-[10px] text-slate-600">By: <strong>${t.ownerName}</strong> | Qty: <strong>${t.qty}</strong> × Rs. ${t.pricePerTask} = <strong class="text-emerald-700">Rs. ${t.totalAmount}</strong></p>
+                <p class="text-[10px] text-teal-700 font-semibold">Split: User Rs. ${(t.pricePerTask / 2).toFixed(2)} | Admin Rs. ${(t.pricePerTask / 2).toFixed(2)}</p>
                 <p class="text-[10px] text-slate-600">TID: <strong class="font-mono">${t.tid}</strong> | Holder: <strong>${t.senderName}</strong></p>
                 <a href="${t.link}" target="_blank" class="text-[10px] text-teal-600 underline block truncate">${t.link}</a>
                 ${t.status === 'Pending' ? `
@@ -1400,7 +1493,8 @@
         openTaskLink, completeTask, copyPayNumber, copyReferralLink,
         openWithdrawModal, closeWithdrawModal, submitWithdrawal,
         openAdminPassModal, closeAdminPassModal, verifyAdminPass, closeAdminPanel,
-        saveAdminSettings, processTask, processWithdrawal, renderAdminUsers, adminUpdateUserBalance
+        saveAdminSettings, processTask, processWithdrawal, renderAdminUsers, adminUpdateUserBalance,
+        changeRandomAvatar, closeBanWarningModal
     });
 
     window.addEventListener('load', () => {
